@@ -38,5 +38,12 @@ chmod 0644 "$KEYRING_FILE.tmp"
 mv -f "$KEYRING_FILE.tmp" "$KEYRING_FILE"
 
 printf 'deb [arch=aarch64 signed-by=%s] %s stable main\n' "$KEYRING_FILE" "$APT_BASE_URL" > "$SOURCE_LIST"
-apt-get -o Acquire::Retries=5 update
-echo "Configured signed APT repository: $APT_BASE_URL ($EXPECTED_FINGERPRINT)"
+# Before the first APT publication the signed source is configured but has no
+# Release file yet; the recovery installer must still proceed with its pinned
+# direct package download. Once InRelease exists, apt-get update must succeed.
+if curl -fsSL --retry 3 --retry-all-errors -o /dev/null "$APT_BASE_URL/dists/stable/InRelease" 2>/dev/null; then
+  apt-get -o Acquire::Retries=5 update
+  echo "Configured signed APT repository: $APT_BASE_URL ($EXPECTED_FINGERPRINT)"
+else
+  echo "Signed APT source configured; repository not published yet, it activates on first publication: $APT_BASE_URL ($EXPECTED_FINGERPRINT)"
+fi
