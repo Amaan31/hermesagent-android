@@ -222,11 +222,11 @@ index 51caad3b..45c16b11 100755
          -v "$OUT_ABS:/out" \
          "$IMAGE" bash /repo/scripts/termux/termux_build.sh \
              --in-container "$C_RESOLVED" "$C_BUILD_SET" "$C_WHEELHOUSE" "/out" \
-diff --git a/scripts/termux/python_linkage.py b/scripts/termux/python_linkage.py
-index 1234567..89abcde 100644
+
 --- a/scripts/termux/python_linkage.py
 +++ b/scripts/termux/python_linkage.py
-@@ -37,8 +37,15 @@ def link_extension(extension: Path, library: Path) -> bool:
+@@ -38,7 +38,14 @@
+         raise RuntimeError(f"libpython has no SONAME: {library}")
      foreign = [name for name in needed if name.startswith("libpython") and name != soname]
      if foreign:
 -        raise RuntimeError(f"{extension.name} links a different interpreter: {foreign}")
@@ -238,3 +238,6 @@ index 1234567..89abcde 100644
 +        for name in foreign:
 +            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
 +        return True
+     if soname in needed:
+         return False
+     subprocess.run(["patchelf", "--add-needed", soname, str(extension)], check=True)
