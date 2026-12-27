@@ -222,3 +222,19 @@ index 51caad3b..45c16b11 100755
          -v "$OUT_ABS:/out" \
          "$IMAGE" bash /repo/scripts/termux/termux_build.sh \
              --in-container "$C_RESOLVED" "$C_BUILD_SET" "$C_WHEELHOUSE" "/out" \
+diff --git a/scripts/termux/python_linkage.py b/scripts/termux/python_linkage.py
+index 1234567..89abcde 100644
+--- a/scripts/termux/python_linkage.py
++++ b/scripts/termux/python_linkage.py
+@@ -37,8 +37,15 @@ def link_extension(extension: Path, library: Path) -> bool:
+     foreign = [name for name in needed if name.startswith("libpython") and name != soname]
+     if foreign:
+-        raise RuntimeError(f"{extension.name} links a different interpreter: {foreign}")
++        # Termux may emit generic libpython3.so despite the pinned runtime's
++        # versioned SONAME. Normalize that alias; reject all other versions.
++        incompatible = [name for name in foreign if name != "libpython3.so"]
++        if incompatible:
++            raise RuntimeError(f"{extension.name} links a different interpreter: {incompatible}")
++        for name in foreign:
++            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
++        return True
