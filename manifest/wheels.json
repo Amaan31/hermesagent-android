@@ -1,0 +1,227 @@
+{
+  "build_environment": {
+    "architecture_tag": "aarch64",
+    "digest": "sha256:3aed9c7fbcf9195a9919deaad418da006232864a779fb4f322d68a34887a2e15",
+    "image": "termux/termux-docker",
+    "reference": "termux/termux-docker@sha256:3aed9c7fbcf9195a9919deaad418da006232864a779fb4f322d68a34887a2e15",
+    "source_repository": "https://github.com/termux/termux-docker",
+    "type": "official-termux-docker"
+  },
+  "build_tools": {
+    "cython": "3.2.8",
+    "maturin": "1.14.1",
+    "packaging": "26.0",
+    "pybind11": "3.0.1",
+    "pycparser": "3.0",
+    "setuptools": "82.0.1",
+    "wheel": "0.47.0"
+  },
+  "generated_at": "2026-08-28T22:45:00Z",
+  "hermes": {
+    "profile": "termux",
+    "python": "3.13.15",
+    "ref": "5fc308a70719a83cccdbba4c0e39c23f5a8239d5",
+    "repository": "https://github.com/NousResearch/hermes-agent.git"
+  },
+  "packages": [
+    {
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools >= 66.1"
+      ],
+      "imports": [
+        "cffi"
+      ],
+      "name": "cffi",
+      "sdist": {
+        "filename": "cffi-2.0.0.tar.gz",
+        "sha256": "44d1b5909021139fe36001ae048dbdde8214afa20200eda0f64c068cac5d5529",
+        "url": "https://files.pythonhosted.org/packages/eb/56/b1ba7935a17738ae8453301356628e8147c79dbb825bcbc73dc7401f9846/cffi-2.0.0.tar.gz"
+      },
+      "strategy": "setuptools",
+      "version": "2.0.0"
+    },
+    {
+      "build_backend": "maturin",
+      "build_requires": [
+        "maturin>=1.14.1,<2",
+        "cffi>=2.0.0; platform_python_implementation != 'PyPy'",
+        "cffi>=2.1; python_version >= '3.15' and platform_python_implementation != 'PyPy'",
+        "setuptools!=74.0.0,!=74.1.0,!=74.1.1,!=74.1.2"
+      ],
+      "imports": [
+        "cryptography",
+        "cryptography.hazmat.bindings._rust"
+      ],
+      "name": "cryptography",
+      "sdist": {
+        "filename": "cryptography-50.0.0.tar.gz",
+        "sha256": "eeac2acb5a20ed25e0ad6d1df9891a520b78b404266b6d11778f25d5d691a6c9",
+        "url": "https://files.pythonhosted.org/packages/de/41/6cbdcf9142d00fe82836fbb51e503e58088575cf7a0fe1dbff6695bf0840/cryptography-50.0.0.tar.gz"
+      },
+      "strategy": "maturin",
+      "version": "50.0.0",
+      "force_link_libpython": true
+    },
+    {
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools>=77"
+      ],
+      "imports": [
+        "markupsafe"
+      ],
+      "name": "markupsafe",
+      "sdist": {
+        "filename": "markupsafe-3.0.3.tar.gz",
+        "sha256": "722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698",
+        "url": "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
+      },
+      "strategy": "setuptools",
+      "version": "3.0.3"
+    },
+    {
+      "build_backend": "backend",
+      "build_requires": [
+        "pybind11",
+        "setuptools>=77"
+      ],
+      "imports": [
+        "PIL.Image"
+      ],
+      "name": "pillow",
+      "sdist": {
+        "filename": "pillow-12.3.0.tar.gz",
+        "sha256": "3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce",
+        "url": "https://files.pythonhosted.org/packages/1c/3d/bb7fca845737cf9d7dbde16ed1843984665ff2e0a518f5db43e77ec540b9/pillow-12.3.0.tar.gz"
+      },
+      "strategy": "setuptools",
+      "version": "12.3.0"
+    },
+    {
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools>=43"
+      ],
+      "imports": [
+        "psutil"
+      ],
+      "name": "psutil",
+      "sdist": {
+        "filename": "psutil-7.2.2.tar.gz",
+        "sha256": "0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372",
+        "url": "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz"
+      },
+      "strategy": "setuptools-psutil-android",
+      "version": "7.2.2"
+    },
+    {
+      "build_backend": "_pyyaml_pep517",
+      "build_requires": [
+        "setuptools",
+        "Cython; python_version < '3.13'",
+        "Cython>=3.0; python_version >= '3.13'"
+      ],
+      "imports": [
+        "yaml"
+      ],
+      "name": "pyyaml",
+      "sdist": {
+        "filename": "pyyaml-6.0.3.tar.gz",
+        "sha256": "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f",
+        "url": "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz"
+      },
+      "strategy": "setuptools",
+      "version": "6.0.3"
+    },
+    {
+      "build_backend": "setuptools.build_meta",
+      "build_requires": [
+        "setuptools",
+        "wheel"
+      ],
+      "imports": [
+        "_ruamel_yaml"
+      ],
+      "name": "ruamel-yaml-clib",
+      "sdist": {
+        "filename": "ruamel_yaml_clib-0.2.15.tar.gz",
+        "sha256": "46e4cc8c43ef6a94885f72512094e482114a8a706d3c555a34ed4b0d20200600",
+        "url": "https://files.pythonhosted.org/packages/ea/97/60fda20e2fb54b83a61ae14648b0817c8f5d84a3821e40bfbdae1437026a/ruamel_yaml_clib-0.2.15.tar.gz"
+      },
+      "strategy": "setuptools",
+      "version": "0.2.15",
+      "defer_import_smoke": true
+    },
+    {
+      "build_backend": "maturin",
+      "build_requires": [
+        "maturin>=1.9.4,<2"
+      ],
+      "imports": [
+        "jiter"
+      ],
+      "name": "jiter",
+      "sdist": {
+        "filename": "jiter-0.13.0.tar.gz",
+        "sha256": "f2839f9c2c7e2dffc1bc5929a510e14ce0a946be9365fd1219e7ef342dae14f4",
+        "url": "https://files.pythonhosted.org/packages/0d/5e/4ec91646aee381d01cdb9974e30882c9cd3b8c5d1079d6b5ff4af522439a/jiter-0.13.0.tar.gz"
+      },
+      "strategy": "maturin",
+      "version": "0.13.0"
+    },
+    {
+      "build_backend": "maturin",
+      "build_requires": [
+        "maturin>=1.10,<2"
+      ],
+      "imports": [
+        "pydantic_core"
+      ],
+      "name": "pydantic-core",
+      "sdist": {
+        "filename": "pydantic_core-2.46.4.tar.gz",
+        "sha256": "62f875393d7f270851f20523dd2e29f082bcc82292d66db2b64ea71f64b6e1c1",
+        "url": "https://files.pythonhosted.org/packages/9d/56/921726b776ace8d8f5db44c4ef961006580d91dc52b803c489fafd1aa249/pydantic_core-2.46.4.tar.gz"
+      },
+      "strategy": "maturin",
+      "version": "2.46.4",
+      "defer_import_smoke": true
+    },
+    {
+      "build_backend": "maturin",
+      "build_requires": [
+        "maturin>=1.9,<2.0"
+      ],
+      "imports": [
+        "rpds"
+      ],
+      "name": "rpds-py",
+      "sdist": {
+        "filename": "rpds_py-0.30.0.tar.gz",
+        "sha256": "dd8ff7cf90014af0c0f787eea34794ebf6415242ee1d6fa91eaba725cc441e84",
+        "url": "https://files.pythonhosted.org/packages/20/af/3f2f423103f1113b36230496629986e0ef7e199d2aa8392452b484b38ced/rpds_py-0.30.0.tar.gz"
+      },
+      "strategy": "maturin",
+      "version": "0.30.0"
+    }
+  ],
+  "python_distribution": {
+    "asset": "python_3.13.15_aarch64.deb",
+    "release": "termux-aarch64-20260824.43.1",
+    "sha256": "c3038f512f3d95b5c3d4803f3cdd06b43fc09dcb415b3900bd048ef508fbffc3",
+    "url": "https://github.com/adybag14-cyber/termux-python/releases/download/termux-aarch64-20260824.43.1/python_3.13.15_aarch64.deb"
+  },
+  "schema_version": 1,
+  "target": {
+    "android_api": 24,
+    "architecture": "aarch64",
+    "wheel_platform": "android_24_arm64_v8a"
+  },
+  "termux": {
+    "app_asset": "termux-app_v0.118.3+github-debug_arm64-v8a.apk",
+    "app_release": "v0.118.3",
+    "app_sha256": "690e22522d624daa297ebd7a564b95ca3143c4ee5764b82ac600df9ae164ba3c",
+    "app_url": "https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bgithub-debug_arm64-v8a.apk"
+  }
+}

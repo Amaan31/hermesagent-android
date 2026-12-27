@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source_repository": "NousResearch/hermes-agent",
+  "source_tag": "v1.1.1",
+  "source_commit": "4f19896848cf7d09d934ec99c12f1c2e6c7de6ec",
+  "package_version": "1.1.1-1",
+  "feature_profile": "termux",
+  "python_abi": "cp314",
+  "platform_tag": "android_24_arm64_v8a",
+  "termux_image": "termux/termux-docker@sha256:c14ffb703abf44f2d3bf7fdffdcc50df7d1454d09c705be190e0342a0b47f303",
+  "lock_sha256": {
+    "pm/lock.json": "d954534bd391234fc22029daa8072af46b36d67860541c956515ab3f0e6181c8",
+    "pm/termux_runtime_libs.json": "04cc47f1d301c78766739c9c9eb0e62bf057ee95713a0adff920b69403bd94d9",
+    "pm/uv.lock": "c1af3741a4f8f7c4c8b9bd14d70fb5474d5f937d00eed8541e5a9fe923f123e6",
+    "uv.lock": "82157d14896c0cbef8887584ad78fc2972513415ea4abfb7d3c5778e9714e695",
+    "pnpm-lock.yaml": "042a0a7a3b00ce2d8f9f965f34e7e3c709ba8505a96cf0c50002f7a735dfe483"
+  }
+}
