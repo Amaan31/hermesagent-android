@@ -1,6 +1,6 @@
 # Hermes for Termux
 
-Packaging Hermes Agent untuk Termux aarch64, dikelola Amaan31.
+Packaging Hermes Agent untuk Termux aarch64, dibuat oleh **Amaan31** (pembuat/author).
 Fork dari [adybag14-cyber/termux-hermes](https://github.com/adybag14-cyber/termux-hermes)
 berlisensi MIT (lihat LICENSE, atribusi dipertahankan), pin Hermes upstream v1.1.1.
 Repo APT bertanda tangan di-hosting di GitHub Pages; kunci publik:
@@ -81,7 +81,7 @@ distribution, and external update ownership. The separate package revision
 
 ## Signed APT repository
 
-Enable the contributor-operated repository once if you prefer to use APT directly:
+Enable the repository by Amaan31 once if you prefer to use APT directly:
 
 ```bash
 curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/scripts/setup_apt_repo.sh | bash
@@ -101,7 +101,7 @@ releases and their assets are immutable.
 
 This is an independent contributor distribution. The application comes from the
 identified NousResearch release; the packaging adaptations and validation
-evidence are maintained here.
+evidence are by Amaan31, the author of this packaging.
 
 ## Build and release
 

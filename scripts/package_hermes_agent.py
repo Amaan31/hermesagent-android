@@ -118,8 +118,8 @@ Depends: {depends}
 Suggests: ffmpeg, nodejs (>= 22), uv, wrangler
 Section: utils
 Priority: optional
-Homepage: https://github.com/NousResearch/hermes-agent
-Description: Hermes Agent packaged natively for Termux aarch64
+Homepage: https://github.com/Amaan31/hermesagent-android
+Description: Hermes Agent packaged natively for Termux aarch64 by Amaan31
  Full Hermes runtime/source asset tree and a prevalidated CPython 3.13 virtual
  environment built in native Android/Bionic Termux. User configuration and
  credentials remain under the user's HERMES_HOME and are never packaged.

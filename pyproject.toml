@@ -2,6 +2,7 @@
 name = "termux-hermes-wheelhouse"
 version = "0.1.0"
 description = "Immutable native Android wheel builder for Hermes Agent on Termux"
+authors = [{ name = "Amaan31" }]
 requires-python = ">=3.11"
 dependencies = ["packaging==26.0"]
 
