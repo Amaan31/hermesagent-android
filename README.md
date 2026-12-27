@@ -1,4 +1,4 @@
-# Hermes for Termux (Amaan31)
+# Hermes for Termux
 
 Packaging Hermes Agent untuk Termux aarch64, dikelola Amaan31.
 Fork dari [adybag14-cyber/termux-hermes](https://github.com/adybag14-cyber/termux-hermes)
