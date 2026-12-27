@@ -44,7 +44,7 @@ if [[ "$#" == 2 && "$1" == --in-container ]]; then
   grep -F 'pkg upgrade hermes-agent' "$PREFIX/tmp/upgrade-refusal.log"
 
   root="$PREFIX/lib/hermes-agent"
-  env LD_LIBRARY_PATH="$root/tools/python$PREFIX/lib:$root/tools/node$PREFIX/lib:$root/tools/ffmpeg$PREFIX/lib:$root/runtime-libs/lib:$PREFIX/lib" \
+  env LD_LIBRARY_PATH="$root/tools/python/data/data/com.termux/files/usr/lib:$root/tools/node/data/data/com.termux/files/usr/lib:$root/tools/ffmpeg/data/data/com.termux/files/usr/lib:$root/runtime-libs/lib:$PREFIX/lib" \
     PYTHONPATH="$root/app" HERMES_RUNTIME_DIR="$root/tools" "$root/venv/bin/python" -B - <<'PY'
 from importlib import import_module
 import platform
