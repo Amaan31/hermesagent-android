@@ -1,49 +1,68 @@
 # Hermes for Termux
 
-Packaging Hermes Agent untuk Termux aarch64, dibuat oleh **Amaan31** (pembuat/author).
-Fork dari [adybag14-cyber/termux-hermes](https://github.com/adybag14-cyber/termux-hermes)
-berlisensi MIT (lihat LICENSE, atribusi dipertahankan), pin Hermes upstream v1.1.1.
-Repo APT bertanda tangan di-hosting di GitHub Pages; kunci publik:
-`apt-signing-key.asc`, fingerprint `98506DF5DF8496B5A57D0FB92359BF8DC540DD60`.
+Hermes Agent native di Termux Android (aarch64): pasang satu perintah, update
+lewat APT, tanpa mengganti Python sistem HP-mu.
 
----
-This repository packages [Hermes Agent](https://github.com/NousResearch/hermes-agent)
-for native **Termux aarch64**. Phones install a prepared Debian package; the C and
-Rust dependencies are built and checked on native ARM GitHub Actions runners.
+Repo ini mengemas [Hermes Agent](https://github.com/NousResearch/hermes-agent)
+v1.1.1 menjadi paket Debian `.deb` untuk Termux. Dependensi C dan Rust-nya
+dibangun dan diuji di runner ARM native GitHub Actions, lalu diterbitkan lewat
+repo APT bertanda tangan di GitHub Pages:
+<https://amaan31.github.io/hermesagent-android/>
 
-> **Hermes v1.1.1 for Termux aarch64.** This is an independent contributor
-> distribution, not the upstream canary feed. Check the
-> [immutable release](https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1)
-> for publication. The signed APT index is updated separately. Do not install
-> from a preview branch or assume a build artifact is an APT release.
+## Fitur
 
-## Install or recover
+- **Native aarch64** — bukan emulasi, bukan wheel manylinux; jalan langsung di
+  Termux HP ARM64.
+- **Satu perintah pasang** — installer memeriksa repo APT bertanda tangan,
+  mengunduh paket rilis yang sudah direview, memverifikasi SHA-256, dan
+  memperbaiki instalasi yang terputus di tengah jalan.
+- **Update lewat APT** — `pkg upgrade hermes-agent`, seperti paket Termux lain.
+- **Python bawaan sendiri** — paket membawa Python dan library native-nya di
+  `$PREFIX/lib/hermes-agent`, bisa berdampingan dengan Python 3.13/3.14 yang
+  sudah ada; Python sistem tidak perlu diganti.
+- **Profil fitur Termux lengkap** — Telegram, cron, MCP, dan ACP.
+- **Konfigurasi aman** — `~/.hermes` dipertahankan saat pasang ulang/upgrade,
+  konfigurasi lama dimigrasi, gateway direstart otomatis.
+- **Repo APT bertanda tangan** — fingerprint kunci
+  `98506DF5DF8496B5A57D0FB92359BF8DC540DD60` (`apt-signing-key.asc`).
 
-Run this in Termux:
+## Instalasi
+
+Jalankan di Termux:
 
 ```bash
 curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash
 ```
 
-The installer checks the signed package repository, downloads the reviewed
-immutable package with resumable transfers, verifies its SHA-256, and repairs an
-interrupted installation. It preserves `~/.hermes`, migrates existing
-configuration, retains the established 8,192-token output cap, and restarts the
-gateway. Set `HERMES_RECOVERY_MAX_TOKENS` to choose a different positive cap.
+Atau aktifkan repo APT-nya sekali, lalu pasang seperti paket biasa:
 
-The current package bundles its own Python and native libraries under
-`$PREFIX/lib/hermes-agent`. It can coexist with an existing Termux Python 3.13
-or 3.14 installation. There is no need to replace the system Python to run Hermes.
+```bash
+curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/scripts/setup_apt_repo.sh | bash
+pkg install hermes-agent
+```
 
-For an installation already using the signed repository:
+## Penggunaan
+
+```bash
+hermes setup   # konfigurasi awal: provider/model, Telegram, dll.
+hermes         # mulai chat dengan agent
+```
+
+## Update
 
 ```bash
 pkg update
 pkg upgrade hermes-agent
 ```
 
-Hermes remains owned by APT. `hermes update` explains that updates use
-`pkg upgrade hermes-agent` and exits with status 2.
+Hermes di sini dimiliki APT, jadi `hermes update` akan mengarahkan ke
+`pkg upgrade hermes-agent`.
+
+> Rilis saat ini: **Hermes v1.1.1 untuk Termux aarch64**, paket
+> `hermes-agent_1.1.1-1_aarch64.deb`, lihat
+> [release-nya](https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1).
+> Ini distribusi independen, bukan feed canary upstream. Jangan pasang dari
+> branch pratinjau.
 
 ## Package and source
 
@@ -81,7 +100,7 @@ distribution, and external update ownership. The separate package revision
 
 ## Signed APT repository
 
-Enable the repository by Amaan31 once if you prefer to use APT directly:
+The signed repository can also be enabled directly:
 
 ```bash
 curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/scripts/setup_apt_repo.sh | bash
@@ -226,3 +245,10 @@ reproduce that line. They are not evidence for v1.1.1.
 The new release's native container validation does not by itself certify a
 particular physical phone. Device-specific evidence, when collected, must name
 the Android version, Termux app and tested package checksum.
+
+## License
+
+MIT. Copyright (c) 2026 Amaan31 (pembuat packaging ini) dan Ady Bag
+(fork dari [adybag14-cyber/termux-hermes](https://github.com/adybag14-cyber/termux-hermes),
+atribusi dipertahankan). Hermes Agent oleh NousResearch (MIT). Lihat
+[LICENSE](LICENSE) dan [NOTICE.md](NOTICE.md).
