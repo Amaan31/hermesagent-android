@@ -53,9 +53,12 @@ import pm
 from pm.features import read_features
 from hermes_cli.config import detect_install_method
 assert detect_install_method() == "apt"
+print("install method OK", flush=True)
 assert (sys.version_info[:2], sys.platform, platform.machine()) == ((3, 14), "android", "aarch64")
+print("runtime identity OK", flush=True)
 for module in ("telegram", "croniter", "mcp", "acp", "rpds.rpds", "pydantic_core",
                "_pillow_heif", "cryptography", "watchfiles", "resvg_py", "jiter"):
+    print(f"checking import {module}", flush=True)
     import_module(module)
 assert read_features() == ["acp", "cron", "mcp", "telegram", "termux"]
 # The package's venv is sealed and validated by the imports above.  pm.check()
