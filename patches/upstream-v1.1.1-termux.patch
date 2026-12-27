@@ -76,7 +76,7 @@ index 51caad3b..45c16b11 100755
  [ -f "$WORK/tree/pyproject.toml" ] || fail "archived tag tree has no pyproject.toml -- bad tag?"
 +# Package the reviewed build adapters as well: installed validation executes
 +# app/scripts/termux/build_wheels.py, and must use the same import and hash policy.
-+for adapted in termux_build.sh build_wheels.py locked_sources.py python_linkage.py wheelhouse_cache.py build_deb.sh payload_facts.py; do
++for adapted in termux_build.sh build_wheels.py locked_sources.py wheelhouse_cache.py build_deb.sh payload_facts.py; do
 +    cp "$REPO_ABS/scripts/termux/$adapted" "$WORK/tree/scripts/termux/$adapted"
 +done
  REPO_ROOT="$(cd "$HERE/../.." && pwd)"
@@ -223,6 +223,23 @@ index 51caad3b..45c16b11 100755
          "$IMAGE" bash /repo/scripts/termux/termux_build.sh \
              --in-container "$C_RESOLVED" "$C_BUILD_SET" "$C_WHEELHOUSE" "/out" \
 
+diff --git a/pm/termux_runtime_libs.json b/pm/termux_runtime_libs.json
+index a4a6bef1..8113e416 100644
+--- a/pm/termux_runtime_libs.json
++++ b/pm/termux_runtime_libs.json
+@@ -382,9 +382,9 @@
+       "version": "2.5.4"
+     },
+     "openssl": {
+-      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
+-      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
+-      "version": "1:3.6.5"
++      "sha256": "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368",
++      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
++      "version": "1:4.1.1"
+     },
+     "pcre2": {
+       "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
 diff --git a/scripts/termux/python_linkage.py b/scripts/termux/python_linkage.py
 index 5010e3bd..e95e575d 100644
 --- a/scripts/termux/python_linkage.py
@@ -240,21 +257,6 @@ index 5010e3bd..e95e575d 100644
 +        for name in foreign:
 +            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
 +        return True
-
-diff --git a/pm/termux_runtime_libs.json b/pm/termux_runtime_libs.json
-index 0000000..0000000 100644
---- a/pm/termux_runtime_libs.json
-+++ b/pm/termux_runtime_libs.json
-@@ -382,9 +382,9 @@
-       "version": "2.5.4"
-     },
-     "openssl": {
--      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
--      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
--      "version": "1:3.6.5"
-+      "sha256": "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368",
-+      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
-+      "version": "1:4.1.1"
-     },
-     "pcre2": {
-       "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
+     if soname in needed:
+         return False
+     subprocess.run(["patchelf", "--add-needed", soname, str(extension)], check=True)
