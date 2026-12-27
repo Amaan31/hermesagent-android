@@ -54,7 +54,7 @@ The reviewed release inputs are in [manifest/release.json](manifest/release.json
 | Hermes | [v1.1.1](https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.1) |
 | Exact source | `4f19896848cf7d09d934ec99c12f1c2e6c7de6ec` |
 | Paket | `hermes-agent_1.1.1-1_aarch64.deb` |
-| Paket SHA-256 | `TODO_REPLACE_AFTER_BUILD` |
+| Paket SHA-256 | `37c5308c5cb050ccbffebca9695ecd744b2e8399b0a2ac4865d635f7db093aab` |
 | Architecture | aarch64 / arm64-v8a |
 | Python | Bundled Termux CPython 3.14.6 |
 | Wheel ABI and platform | `cp314`, `android_24_arm64_v8a` |
