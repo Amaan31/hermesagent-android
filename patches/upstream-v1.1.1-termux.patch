@@ -241,6 +241,7 @@ index 5010e3bd..e95e575d 100644
 +            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
 +        return True
 
+diff --git a/pm/termux_runtime_libs.json b/pm/termux_runtime_libs.json
 --- a/pm/termux_runtime_libs.json
 +++ b/pm/termux_runtime_libs.json
 @@ -382,9 +382,9 @@
