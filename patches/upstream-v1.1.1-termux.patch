@@ -1,38 +1,42 @@
-diff --git a/scripts/termux/build_deb.sh b/scripts/termux/build_deb.sh
-index a851b86f..3166feb7 100644
---- a/scripts/termux/build_deb.sh
-+++ b/scripts/termux/build_deb.sh
-@@ -245,7 +245,7 @@ cat > "$STAGE/DEBIAN/control" <<EOF
- Package: $PKG
- Version: $DEB_VERSION
- Architecture: aarch64
--Maintainer: Nous Research
-+Maintainer: Amaan31 <amaan31@users.noreply.github.com>
- Description: Hermes Agent CLI for Termux (self-contained bundled python/node/venv)
- Installed-Size: $(du -sk "$STAGE/$ROOT_IN_DEB" | cut -f1)
- EOF
-diff --git a/scripts/termux/payload_facts.py b/scripts/termux/payload_facts.py
-index 245822e1..b6d8661c 100644
---- a/scripts/termux/payload_facts.py
-+++ b/scripts/termux/payload_facts.py
-@@ -13,6 +13,7 @@ PAYLOAD_TOOLS = ("python", "node", "uv", "npm", "ffmpeg", "ripgrep")
-
- def write_facts(payload: Path, lock_path: Path, build_set: Path, tui: Path) -> None:
-     from pm.lock import Lockfile
-+    from pm.features import write_features
-     from pm.registry import get_package
-     from scripts.bundles.payload import record_tools
-     from scripts.build.agent import assemble
-@@ -36,6 +37,7 @@ def write_facts(payload: Path, lock_path: Path, build_set: Path, tui: Path) -> N
-         environment=payload / "venv", tools=payload / "tools", pm_runtime=payload / "pm-runtime",
-         resources={name: repo / name for name in RESOURCE_ENV}, frontends={"tui": tui.resolve()},
-         stamp=repo / "install-stamp.json",
-+        features=write_features(["termux", "telegram", "cron", "mcp", "acp"], payload),
-     ), payload)
-
-
+diff --git a/pm/termux_runtime_libs.json b/pm/termux_runtime_libs.json
+index a4a6bef1..8113e416 100644
+--- a/pm/termux_runtime_libs.json
++++ b/pm/termux_runtime_libs.json
+@@ -382,9 +382,9 @@
+       "version": "2.5.4"
+     },
+     "openssl": {
+-      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
+-      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
+-      "version": "1:3.6.5"
++      "sha256": "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368",
++      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
++      "version": "1:4.1.1"
+     },
+     "pcre2": {
+       "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
+diff --git a/scripts/termux/python_linkage.py b/scripts/termux/python_linkage.py
+index 5010e3bd..e95e575d 100644
+--- a/scripts/termux/python_linkage.py
++++ b/scripts/termux/python_linkage.py
+@@ -38,7 +38,14 @@ def link_extension(extension: Path, library: Path) -> bool:
+         raise RuntimeError(f"libpython has no SONAME: {library}")
+     foreign = [name for name in needed if name.startswith("libpython") and name != soname]
+     if foreign:
+-        raise RuntimeError(f"{extension.name} links a different interpreter: {foreign}")
++        # Termux may emit generic libpython3.so despite the pinned runtime's
++        # versioned SONAME. Normalize that alias; reject all other versions.
++        incompatible = [name for name in foreign if name != "libpython3.so"]
++        if incompatible:
++            raise RuntimeError(f"{extension.name} links a different interpreter: {incompatible}")
++        for name in foreign:
++            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
++        return True
+     if soname in needed:
+         return False
+     subprocess.run(["patchelf", "--add-needed", soname, str(extension)], check=True)
 diff --git a/scripts/termux/termux_build.sh b/scripts/termux/termux_build.sh
-index 51caad3b..45c16b11 100755
+index 51caad3b..96511519 100755
 --- a/scripts/termux/termux_build.sh
 +++ b/scripts/termux/termux_build.sh
 @@ -58,19 +58,24 @@ if [ "${1:-}" = "--in-container" ]; then
@@ -76,7 +80,7 @@ index 51caad3b..45c16b11 100755
  [ -f "$WORK/tree/pyproject.toml" ] || fail "archived tag tree has no pyproject.toml -- bad tag?"
 +# Package the reviewed build adapters as well: installed validation executes
 +# app/scripts/termux/build_wheels.py, and must use the same import and hash policy.
-+for adapted in termux_build.sh build_wheels.py locked_sources.py wheelhouse_cache.py build_deb.sh payload_facts.py; do
++for adapted in termux_build.sh build_wheels.py locked_sources.py python_linkage.py wheelhouse_cache.py build_deb.sh payload_facts.py; do
 +    cp "$REPO_ABS/scripts/termux/$adapted" "$WORK/tree/scripts/termux/$adapted"
 +done
  REPO_ROOT="$(cd "$HERE/../.." && pwd)"
@@ -102,7 +106,7 @@ index 51caad3b..45c16b11 100755
 @@ -268,109 +278,11 @@ RESOLVED="$WORK/resolved.txt"
      || fail "failed to normalize requirements"
  [ -s "$RESOLVED" ] || fail "resolved dependency list is empty"
-
+ 
 -# [e] Marker-aware PyPI wheel-coverage probe: build set = resolved deps
 -# whose marker admits android AND that have no installable none-any wheel.
 -log "Probing PyPI wheel coverage (android markers)"
@@ -212,7 +216,7 @@ index 51caad3b..45c16b11 100755
 +    || fail "Locked source classification failed"
  [ -s "$BUILD_SET" ] || fail "build set is empty -- nothing to build (probe bug?)"
  fi
-
+ 
 @@ -401,7 +313,7 @@ if [ "$WHEELHOUSE_CACHE_OK" -eq 0 ]; then
      docker run --rm --platform linux/arm64 \
          --user root \
@@ -222,41 +226,3 @@ index 51caad3b..45c16b11 100755
          -v "$OUT_ABS:/out" \
          "$IMAGE" bash /repo/scripts/termux/termux_build.sh \
              --in-container "$C_RESOLVED" "$C_BUILD_SET" "$C_WHEELHOUSE" "/out" \
-
-diff --git a/pm/termux_runtime_libs.json b/pm/termux_runtime_libs.json
-index a4a6bef1..8113e416 100644
---- a/pm/termux_runtime_libs.json
-+++ b/pm/termux_runtime_libs.json
-@@ -382,9 +382,9 @@
-       "version": "2.5.4"
-     },
-     "openssl": {
--      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
--      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
--      "version": "1:3.6.5"
-+      "sha256": "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368",
-+      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
-+      "version": "1:4.1.1"
-     },
-     "pcre2": {
-       "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
-diff --git a/scripts/termux/python_linkage.py b/scripts/termux/python_linkage.py
-index 5010e3bd..e95e575d 100644
---- a/scripts/termux/python_linkage.py
-+++ b/scripts/termux/python_linkage.py
-@@ -38,7 +38,14 @@ def link_extension(extension: Path, library: Path) -> bool:
-         raise RuntimeError(f"libpython has no SONAME: {library}")
-     foreign = [name for name in needed if name.startswith("libpython") and name != soname]
-     if foreign:
--        raise RuntimeError(f"{extension.name} links a different interpreter: {foreign}")
-+        # Termux may emit generic libpython3.so despite the pinned runtime's
-+        # versioned SONAME. Normalize that alias; reject all other versions.
-+        incompatible = [name for name in foreign if name != "libpython3.so"]
-+        if incompatible:
-+            raise RuntimeError(f"{extension.name} links a different interpreter: {incompatible}")
-+        for name in foreign:
-+            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
-+        return True
-     if soname in needed:
-         return False
-     subprocess.run(["patchelf", "--add-needed", soname, str(extension)], check=True)
