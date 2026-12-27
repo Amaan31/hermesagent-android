@@ -223,21 +223,18 @@ index 51caad3b..45c16b11 100755
          "$IMAGE" bash /repo/scripts/termux/termux_build.sh \
              --in-container "$C_RESOLVED" "$C_BUILD_SET" "$C_WHEELHOUSE" "/out" \
 
---- a/scripts/termux/python_linkage.py
-+++ b/scripts/termux/python_linkage.py
-@@ -38,7 +38,14 @@
-         raise RuntimeError(f"libpython has no SONAME: {library}")
-     foreign = [name for name in needed if name.startswith("libpython") and name != soname]
-     if foreign:
--        raise RuntimeError(f"{extension.name} links a different interpreter: {foreign}")
-+        # Termux may emit generic libpython3.so despite the pinned runtime's
-+        # versioned SONAME. Normalize that alias; reject all other versions.
-+        incompatible = [name for name in foreign if name != "libpython3.so"]
-+        if incompatible:
-+            raise RuntimeError(f"{extension.name} links a different interpreter: {incompatible}")
-+        for name in foreign:
-+            subprocess.run(["patchelf", "--replace-needed", name, soname, str(extension)], check=True)
-+        return True
-     if soname in needed:
-         return False
-     subprocess.run(["patchelf", "--add-needed", soname, str(extension)], check=True)
+--- a/pm/termux_runtime_libs.json
++++ b/pm/termux_runtime_libs.json
+@@ -382,9 +382,9 @@
+       "version": "2.5.4"
+     },
+     "openssl": {
+-      "sha256": "a2fb7856875e63ef6b90442752e05974813372c3ca86d2513a78ea43c67a0f8b",
+-      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:3.6.5_aarch64.deb",
+-      "version": "1:3.6.5"
++      "sha256": "7fc9cc8ce4e8212cabb70d782dbfdebffab1a42a5f9aee15b706be19e51a5368",
++      "url": "https://packages.termux.dev/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb",
++      "version": "1:4.1.1"
+     },
+     "pcre2": {
+       "sha256": "c27995e5f52b8ecc9b8b3e662eb08e49f82a18bfd3f34343936acc7b23964724",
