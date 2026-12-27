@@ -3,166 +3,320 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <meta name="description" content="Repository APT bertanda tangan untuk Hermes Agent di Termux aarch64. Pasang satu perintah, update lewat pkg upgrade.">
-<title>Hermes Agent Termux — Repository APT</title>
+<title>Hermes Agent untuk Termux — Repository APT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#faf6ef; --paper-2:#f1e9da; --ink:#1c1710; --ink-2:#5c5344;
-  --line:#ddd0ba; --accent:#b45309; --accent-ink:#fff7ea; --code-bg:#211a10; --code-ink:#f3e7cf;
-  --ok:#2f6b2f;
+  --bg:#101410; --bg2:#161c16; --panel:#1a211a; --ink:#ece7d9; --ink2:#a8a894;
+  --line:#2c352b; --gold:#e0a83c; --gold-ink:#191104; --green:#8fce6e;
+  --term:#0a0d0a; --term-ink:#d8e2c8; --term-dim:#7d8a72;
+  --serif:"Fraunces",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#16120c; --paper-2:#1f1912; --ink:#f0e6d4; --ink-2:#b3a68d;
-    --line:#3a2f20; --accent:#e08a2e; --accent-ink:#1c1206; --code-bg:#0d0a06; --code-ink:#f3e7cf; --ok:#7fb069; }
+html[data-theme="light"]{
+  --bg:#f4f1e6; --bg2:#ece7d6; --panel:#faf7ec; --ink:#1d211a; --ink2:#5d6353;
+  --line:#d5cdb4; --gold:#a96f0e; --gold-ink:#fff8e8; --green:#3d7a26;
+  --term:#141a13; --term-ink:#d8e2c8; --term-dim:#8b9880;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);
-  font:16px/1.65 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;}
-h1,h2{line-height:1.12;text-wrap:balance;margin:0}
-p{text-wrap:pretty}
-a{color:var(--accent)}
-.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:5}
-.nav{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
-.brand{font-weight:800;letter-spacing:.02em;color:var(--ink);text-decoration:none;font-size:17px}
-.brand span{color:var(--accent)}
-.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
-.nav nav a{color:var(--ink-2);text-decoration:none;font-size:14px;padding:10px 2px}
-.nav nav a:hover{color:var(--ink)}
-.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
-.kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
-.hero h1{font-size:clamp(34px,6vw,58px);font-weight:850;letter-spacing:-.02em;max-width:16ch}
-.hero .lead{font-size:clamp(17px,2.4vw,20px);color:var(--ink-2);max-width:62ch;margin:18px 0 0}
-.facts{display:flex;flex-wrap:wrap;gap:0;margin-top:34px;border:1px solid var(--line);background:var(--paper-2)}
-.fact{flex:1 1 160px;padding:14px 18px;border-right:1px solid var(--line)}
-.fact:last-child{border-right:0}
-.fact b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.fact small{color:var(--ink-2);font-size:13px}
-section{padding:48px 0;border-bottom:1px solid var(--line)}
-section h2{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
-section .sub{color:var(--ink-2);max-width:64ch;margin:0 0 22px}
-.cmd{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
-  padding:18px 18px 18px 20px;margin:0 0 14px;overflow-x:auto}
-.cmd code{font:14.5px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre}
-.cmd .prompt{color:var(--accent);user-select:none}
-.copy{position:absolute;top:10px;right:10px;min-height:40px;padding:8px 14px;border-radius:8px;
-  border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 13px inherit;cursor:pointer}
-.copy:active{transform:translateY(1px)}
-.copy.done{color:var(--ok);border-color:var(--ok)}
-.note{color:var(--ink-2);font-size:14.5px;max-width:68ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:20px}
-.card h3{margin:0 0 6px;font-size:17px}
-.card p{margin:0;color:var(--ink-2);font-size:14.5px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--ink-2);font-weight:600;width:34%}
-td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.mono{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
-.btn{display:inline-block;min-height:44px;padding:11px 20px;border-radius:9px;background:var(--accent);
-  color:var(--accent-ink);font-weight:700;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:10px}
-footer{padding:36px 0 52px;color:var(--ink-2);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
-@media (max-width:640px){
-  .hero{padding:40px 0 30px} section{padding:34px 0}
-  .fact{flex-basis:45%;border-bottom:1px solid var(--line)}
-  .btn.ghost{margin-left:0;margin-top:10px}
-  .cmd{padding-right:14px;padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--sans)}
+::selection{background:var(--gold);color:var(--gold-ink)}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* nav */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:22px;min-height:62px}
+.mark{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.mark svg{flex:none}
+.mark b{font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.01em}
+.mark small{display:block;font:500 10.5px var(--mono);color:var(--ink2);letter-spacing:.14em;text-transform:uppercase}
+.nav nav{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav nav a{color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:500;padding:10px 12px;border-radius:8px}
+.nav nav a:hover{color:var(--ink);background:var(--bg2)}
+#theme{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;
+  background:transparent;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}
+#theme:hover{border-color:var(--gold)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;
+  padding-top:76px;padding-bottom:84px;align-items:center}
+.ghost{position:absolute;right:-30px;top:8px;font-family:var(--serif);font-weight:900;
+  font-size:clamp(180px,26vw,340px);line-height:.8;color:transparent;
+  -webkit-text-stroke:1px var(--line);pointer-events:none;user-select:none}
+.eyebrow{font:600 12.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 20px}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(44px,6.4vw,76px);line-height:1.02;
+  letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--ink2);max-width:54ch;margin:24px 0 0;text-wrap:pretty}
+.lead strong{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:12px 26px;border-radius:10px;
+  font-weight:700;font-size:16px;text-decoration:none;border:1px solid transparent}
+.btn-solid{background:var(--gold);color:var(--gold-ink)}
+.btn-solid:hover{filter:brightness(1.08)}
+.btn-ghost{border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin-top:44px;border-top:1px solid var(--line)}
+.fact{padding:16px 26px 4px 0;margin-right:26px}
+.fact b{display:block;font-family:var(--serif);font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+.fact small{color:var(--ink2);font-size:13px}
+
+/* terminal */
+.term{background:var(--term);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.55);position:relative;z-index:1}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #26301f}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#39462f}
+.term-bar i:first-child{background:var(--gold)}
+.term-bar span{margin-left:8px;font:500 12.5px var(--mono);color:var(--term-dim)}
+.term pre{margin:0;padding:20px 22px 24px;font:13.5px/1.75 var(--mono);color:var(--term-ink);
+  overflow-x:auto;white-space:pre}
+.term .p{color:var(--gold)}
+.term .d{color:var(--term-dim)}
+.term .g{color:var(--green)}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--gold);vertical-align:-3px;
+  animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}html{scroll-behavior:auto}}
+
+/* sections */
+section{padding:78px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;margin-bottom:40px;align-items:end}
+h2{font-family:var(--serif);font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0;text-wrap:balance}
+.sec-head p{color:var(--ink2);margin:0;max-width:58ch;text-wrap:pretty}
+.cmd{position:relative;background:var(--term);border:1px solid var(--line);border-radius:12px;
+  padding:22px 120px 22px 24px;overflow-x:auto}
+.cmd code{font:15px/1.7 var(--mono);color:var(--term-ink);white-space:pre}
+.cmd .p{color:var(--gold);user-select:none}
+.copy{position:absolute;top:14px;right:14px;min-height:44px;padding:9px 18px;border-radius:8px;
+  border:1px solid #39462f;background:#1c241a;color:var(--term-ink);font:600 13.5px var(--sans);cursor:pointer}
+.copy:hover{border-color:var(--gold);color:var(--gold)}
+.note{color:var(--ink2);font-size:14.5px;margin:14px 2px 0;max-width:72ch}
+.note code{font-family:var(--mono);font-size:13.5px;color:var(--ink)}
+
+/* features: editorial rows */
+.feat{border-top:1px solid var(--line)}
+.feat-row{display:grid;grid-template-columns:64px minmax(0,.8fr) minmax(0,1.2fr);gap:24px;
+  padding:26px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.feat-row .no{font:600 13px var(--mono);color:var(--gold)}
+.feat-row h3{margin:0;font-size:19px;font-weight:700}
+.feat-row h3 code{font-family:var(--mono);font-size:16px}
+.feat-row p{margin:0;color:var(--ink2);max-width:62ch}
+
+/* package spec */
+.spec{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.spec table{width:100%;border-collapse:collapse;font-size:15px}
+.spec th,.spec td{text-align:left;padding:16px 22px;border-bottom:1px solid var(--line);vertical-align:top}
+.spec tr:last-child th,.spec tr:last-child td{border-bottom:0}
+.spec th{width:230px;color:var(--ink2);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.spec td{font-variant-numeric:tabular-nums}
+.spec code{font-family:var(--mono);font-size:13.5px;word-break:break-all}
+.spec a{font-weight:600;text-decoration:none}
+.spec a:hover{text-decoration:underline}
+
+/* key */
+.key-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.fp{background:var(--term);border:1px solid var(--line);border-radius:12px;padding:24px;position:relative}
+.fp small{display:block;font:600 11.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--term-dim);margin-bottom:12px}
+.fp code{font:600 clamp(15px,2.2vw,19px)/1.9 var(--mono);color:var(--term-ink);letter-spacing:.04em}
+.key-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.key-actions .btn{min-height:48px;padding:10px 20px;font-size:15px}
+
+footer{padding:44px 0 56px}
+.foot{display:flex;flex-wrap:wrap;gap:18px 36px;align-items:baseline}
+.foot .brand{font-family:var(--serif);font-weight:900;font-size:19px}
+.foot p{color:var(--ink2);font-size:14px;margin:0}
+.foot nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.foot nav a{color:var(--ink2);text-decoration:none;font-size:14px;padding:8px 2px}
+.foot nav a:hover{color:var(--gold)}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px;padding-top:52px;padding-bottom:60px}
+  .ghost{font-size:170px;top:auto;bottom:-20px}
+  .sec-head,.key-grid{grid-template-columns:1fr;gap:18px}
+  section{padding:56px 0}
+  .feat-row{grid-template-columns:44px 1fr;gap:8px 16px}
+  .feat-row p{grid-column:2}
+  .spec th{width:130px;padding:14px 16px}
+  .spec td{padding:14px 16px}
+  .cmd{padding:20px 20px 76px}
+  .copy{top:auto;bottom:14px;right:14px}
+  .nav nav a{display:none}
+  .nav nav a.keep{display:block}
 }
 </style>
 </head>
 <body>
-<header><div class="wrap nav">
-  <a class="brand" href="./">Hermes <span>Termux</span></a>
-  <nav>
-    <a href="#pasang">Pasang</a><a href="#update">Update</a>
-    <a href="#paket">Paket</a><a href="#kunci">Kunci</a>
-    <a href="https://github.com/Amaan31/hermesagent-android">GitHub</a>
-  </nav>
-</div></header>
-
-<main>
-<div class="hero"><div class="wrap">
-  <p class="kicker">Repository APT bertanda tangan</p>
-  <h1>Hermes Agent, native di Termux HP-mu.</h1>
-  <p class="lead">Paket Debian aarch64 yang sudah disiapkan dan ditandatangani, jadi HP tidak perlu
-  mengompilasi apa pun. Pasang satu perintah, sesudah itu update-nya lewat APT seperti paket Termux biasa.</p>
-  <div class="facts">
-    <div class="fact"><b>1.1.1-1</b><small>versi paket</small></div>
-    <div class="fact"><b>aarch64</b><small>arsitektur</small></div>
-    <div class="fact"><b>199 MB</b><small>ukuran .deb</small></div>
-    <div class="fact"><b>stable</b><small>suite APT</small></div>
+<header>
+  <div class="wrap nav">
+    <a class="mark" href="./" aria-label="Hermes Agent Termux">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M17 30V13" stroke="#e0a83c" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="17" cy="8.5" r="3.4" fill="#e0a83c"/>
+        <path d="M15.5 15C10 15 5.5 12 3.5 6.5c5 .6 9.5 2.6 12 6.2" fill="#e0a83c" opacity=".85"/>
+        <path d="M18.5 15c5.5 0 10-3 12-8.5-5 .6-9.5 2.6-12 6.2" fill="#e0a83c" opacity=".55"/>
+      </svg>
+      <span><b>Hermes</b><small>Agent · Termux</small></span>
+    </a>
+    <nav aria-label="Bagian halaman">
+      <a href="#pasang">Pasang</a>
+      <a href="#fitur">Fitur</a>
+      <a href="#paket">Paket</a>
+      <a href="#kunci">Kunci</a>
+      <a class="keep" href="https://github.com/Amaan31/hermesagent-android">GitHub</a>
+      <button id="theme" type="button">Terang</button>
+    </nav>
   </div>
-</div></div>
+</header>
 
-<section id="pasang"><div class="wrap">
-  <h2>Pasang</h2>
-  <p class="sub">Jalankan di Termux. Installer memeriksa repository bertanda tangan ini, mengunduh paket
-  yang sudah direview, dan memverifikasi checksum-nya sebelum memasang.</p>
-  <div class="cmd"><button class="copy" data-copy="curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash">Salin</button><code><span class="prompt">$ </span>curl -fsSL --retry 6 --retry-all-errors \
-  https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash</code></div>
-  <p class="note">Sesudah terpasang, jalankan <code class="mono">hermes</code> di Termux dan isi
-  kunci API serta token Telegram-mu sendiri lewat perintah setup-nya. Tidak ada kredensial yang ikut di paket ini.</p>
-</div></section>
+<div class="hero">
+  <div class="ghost" aria-hidden="true">H</div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Repository APT · Bertanda tangan · aarch64</p>
+      <h1>Agent AI yang tinggal <em>di HP-mu</em>, bukan di server orang.</h1>
+      <p class="lead">Hermes Agent dibungkus native untuk Termux: runtime-nya tersegel di dalam paket, jadi tidak ada drama dependensi Python. Pasang <strong>satu perintah</strong>, sesudah itu update-nya semudah <strong>pkg upgrade</strong>.</p>
+      <div class="cta">
+        <a class="btn btn-solid" href="#pasang">Pasang sekarang</a>
+        <a class="btn btn-ghost" href="https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1">Lihat release 1.1.1-1</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>1.1.1-1</b><small>versi paket</small></div>
+        <div class="fact"><b>199 MB</b><small>ukuran .deb</small></div>
+        <div class="fact"><b>stable</b><small>suite APT</small></div>
+        <div class="fact"><b>5</b><small>fitur bawaan aktif</small></div>
+      </div>
+    </div>
+    <div class="term" aria-label="Contoh sesi pemasangan di Termux">
+      <div class="term-bar"><i></i><i></i><i></i><span>termux — hermes-agent</span></div>
+      <pre><span class="p">$</span> curl -fsSL https://raw.githubusercontent.com/\
+  Amaan31/hermesagent-android/main/install.sh | bash
+<span class="d">Mengunduh hermes-agent_1.1.1-1_aarch64.deb…</span>
+<span class="d">Memverifikasi SHA-256…</span> <span class="g">cocok</span>
+<span class="d">Mengonfigurasi repository APT bertanda tangan…</span>
+<span class="g">Hermes terpasang.</span>
 
-<section id="update"><div class="wrap">
-  <h2>Update</h2>
-  <p class="sub">Repository ini terdaftar sebagai sumber APT di Termux-mu, jadi versi baru datang
-  lewat jalur paket biasa, bukan unduh ulang manual.</p>
-  <div class="cmd"><button class="copy" data-copy="pkg update && pkg upgrade hermes-agent">Salin</button><code><span class="prompt">$ </span>pkg update &amp;&amp; pkg upgrade hermes-agent</code></div>
-  <div class="grid">
-    <div class="card"><h3>Fitur bawaan paket</h3>
-      <p>Termux, Telegram, cron, MCP, dan ACP sudah aktif di bundle ini, tanpa build tambahan di HP.</p></div>
-    <div class="card"><h3>Ditandatangani</h3>
-      <p>Indeks APT ditandatangani kunci Amaan31. APT menolak paket yang tanda tangannya tidak cocok.</p></div>
-    <div class="card"><h3>Checksum dipin</h3>
-      <p>SHA-256 paket dipin di installer dan di release, jadi unduhan yang berubah di tengah jalan ketahuan.</p></div>
+<span class="p">$</span> hermes
+<span class="d">Hermes Agent v1.1.1 — siap.</span>
+<span class="p">›</span> <span class="cursor" aria-hidden="true"></span></pre>
+    </div>
   </div>
-</div></section>
+</div>
 
-<section id="paket"><div class="wrap">
-  <h2>Paket saat ini</h2>
-  <p class="sub">Isi repository stable sekarang. Tautan .deb langsung tersedia untuk yang mau memeriksa sendiri.</p>
-  <table>
-    <tr><th>Paket</th><td><a href="pool/main/h/hermes-agent/__DEB_NAME__">__DEB_NAME__</a></td></tr>
-    <tr><th>Versi</th><td>1.1.1-1 (aarch64)</td></tr>
-    <tr><th>SHA-256</th><td class="mono">3a60df7d6f279f45dac90f5b3522ee3c7e28e2738d18f69de17977218845709d</td></tr>
-    <tr><th>Release</th><td><a href="https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1">hermes-agent-termux-1.1.1-1</a></td></tr>
-    <tr><th>Sumber APT</th><td class="mono">deb [arch=aarch64 signed-by=$PREFIX/etc/apt/keyrings/amaan31-hermes.gpg] https://amaan31.github.io/hermesagent-android stable main</td></tr>
-    <tr><th>Indeks</th><td><a href="dists/stable/InRelease">dists/stable/InRelease</a> · <a href="dists/stable/main/binary-aarch64/Packages">Packages</a></td></tr>
-  </table>
-</div></section>
+<section id="pasang">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Pasang dalam satu perintah</h2>
+      <p>Jalankan di Termux (aarch64). Installer mengunduh paket dari release, memverifikasi checksum-nya, lalu mendaftarkan repository ini supaya update berikutnya lewat APT biasa.</p>
+    </div>
+    <div class="cmd">
+      <code><span class="p">$</span> curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash</code>
+      <button class="copy" type="button" data-copy="curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash">Salin</button>
+    </div>
+    <p class="note">Sesudah terpasang, update kapan pun dengan perintah di bawah. Repository ditandatangani kunci di bagian <a href="#kunci">Kunci</a>, jadi APT menolak paket yang tidak cocok tanda tangannya.</p>
+    <div class="cmd" style="margin-top:26px">
+      <code><span class="p">$</span> pkg update &amp;&amp; pkg upgrade hermes-agent</code>
+      <button class="copy" type="button" data-copy="pkg update && pkg upgrade hermes-agent">Salin</button>
+    </div>
+  </div>
+</section>
 
-<section id="kunci"><div class="wrap">
-  <h2>Kunci penandatangan</h2>
-  <p class="sub">Cocokkan fingerprint ini sebelum percaya repository-nya. Kunci publiknya bisa diunduh
-  dan dipasang installer sebagai keyring APT.</p>
-  <div class="cmd"><button class="copy" data-copy="9850 6DF5 DF84 96B5 A57D 0FB9 2359 BF8D C540 DD60">Salin</button><code>9850 6DF5 DF84 96B5 A57D  0FB9 2359 BF8D C540 DD60</code></div>
-  <p>
-    <a class="btn" href="apt-signing-key.asc">Unduh kunci publik</a>
-    <a class="btn ghost" href="https://github.com/Amaan31/hermesagent-android">Lihat repo di GitHub</a>
-  </p>
-</div></section>
-</main>
+<section id="fitur">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Lima fitur, aktif sejak paket terpasang</h2>
+      <p>Bukan add-on yang harus dikejar satu-satu. Kelimanya sudah menyala di dalam paket <code style="font-family:var(--mono)">__DEB_NAME__</code>.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-row"><span class="no">01</span><h3><code>termux</code></h3><p>Integrasi native Android lewat Termux: agent bisa menjalankan perintah, membaca file, dan bekerja di lingkungan HP-mu sendiri.</p></div>
+      <div class="feat-row"><span class="no">02</span><h3><code>telegram</code></h3><p>Gateway Telegram bawaan, jadi Hermes bisa diajak bicara dari chat seperti bot pribadi, tanpa server tambahan.</p></div>
+      <div class="feat-row"><span class="no">03</span><h3><code>cron</code></h3><p>Penjadwalan tugas berulang di dalam agent: pengingat, laporan berkala, pekerjaan latar yang jalan sendiri.</p></div>
+      <div class="feat-row"><span class="no">04</span><h3><code>mcp</code></h3><p>Klien Model Context Protocol untuk menyambungkan tool dan sumber data eksternal ke agent.</p></div>
+      <div class="feat-row"><span class="no">05</span><h3><code>acp</code></h3><p>Agent Client Protocol, supaya Hermes bisa dipakai dari editor dan klien agent lain yang mendukung ACP.</p></div>
+    </div>
+  </div>
+</section>
 
-<footer><div class="wrap">
-  <span>Hermes Agent for Termux, repository APT oleh Amaan31.</span>
-  <a href="https://github.com/Amaan31/hermesagent-android/releases">Semua release</a>
-  <a href="dists/stable/Release">Release file</a>
-</div></footer>
+<section id="paket">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Paket saat ini</h2>
+      <p>Satu paket, satu arsitektur, checksum dipin. Semua tautan di bawah menunjuk file yang benar-benar diterbitkan repository ini.</p>
+    </div>
+    <div class="spec">
+      <table>
+        <tr><th scope="row">Paket</th><td><a href="pool/main/h/hermes-agent/__DEB_NAME__">__DEB_NAME__</a> · 199 MB</td></tr>
+        <tr><th scope="row">Versi</th><td>1.1.1-1 · aarch64 · suite stable</td></tr>
+        <tr><th scope="row">SHA-256</th><td><code>3a60df7d6f279f45dac90f5b3522ee3c7e28e2738d18f69de17977218845709d</code></td></tr>
+        <tr><th scope="row">Release</th><td><a href="https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1">hermes-agent-termux-1.1.1-1 di GitHub</a></td></tr>
+        <tr><th scope="row">Indeks APT</th><td><a href="dists/stable/InRelease">InRelease</a> · <a href="dists/stable/Release">Release</a> · <a href="dists/stable/main/binary-aarch64/Packages">Packages</a></td></tr>
+        <tr><th scope="row">Sumber</th><td><a href="https://github.com/Amaan31/hermesagent-android">github.com/Amaan31/hermesagent-android</a></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="kunci">
+  <div class="wrap">
+    <div class="key-grid">
+      <div>
+        <h2>Ditandatangani, bukan sekadar diunggah</h2>
+        <p style="color:var(--ink2);max-width:56ch;margin:18px 0 0">Setiap indeks repository ditandatangani kunci PGP ini. APT memverifikasinya sebelum memasang apa pun, dan installer memin checksum paketnya. Kalau fingerprint di HP-mu beda dari yang di sini, berhenti dan jangan lanjut.</p>
+        <div class="key-actions">
+          <a class="btn btn-solid" href="apt-signing-key.asc">Unduh kunci publik</a>
+          <a class="btn btn-ghost" href="dists/stable/InRelease">Lihat InRelease</a>
+        </div>
+      </div>
+      <div class="fp">
+        <small>Fingerprint kunci penandatangan</small>
+        <code>9850 6DF5 DF84 96B5 A57D<br>0FB9 2359 BF8D C540 DD60</code>
+        <button class="copy" type="button" data-copy="9850 6DF5 DF84 96B5 A57D 0FB9 2359 BF8D C540 DD60">Salin</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand">Hermes</span>
+    <p>Repository APT untuk Hermes Agent di Termux, diterbitkan dari GitHub Pages.</p>
+    <nav aria-label="Tautan bawah">
+      <a href="#pasang">Pasang</a>
+      <a href="https://github.com/Amaan31/hermesagent-android/releases">Semua release</a>
+      <a href="https://github.com/Amaan31/hermesagent-android">Sumber</a>
+    </nav>
+  </div>
+</footer>
 
 <script>
-document.querySelectorAll("[data-copy]").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    navigator.clipboard.writeText(btn.dataset.copy).then(function () {
-      btn.textContent = "Tersalin"; btn.classList.add("done");
-      setTimeout(function () { btn.textContent = "Salin"; btn.classList.remove("done"); }, 1600);
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  function set(t){ root.dataset.theme=t; btn.textContent=(t==='dark'?'Terang':'Gelap'); }
+  set(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  btn.addEventListener('click',function(){ set(root.dataset.theme==='dark'?'light':'dark'); });
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var done=function(){ var o=b.textContent; b.textContent='Tersalin'; setTimeout(function(){b.textContent=o;},1600); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(b.dataset.copy).then(done,function(){fallback();});
+      }else{ fallback(); }
+      function fallback(){
+        var ta=document.createElement('textarea'); ta.value=b.dataset.copy;
+        ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+        ta.select(); try{document.execCommand('copy'); done();}catch(e){}
+        document.body.removeChild(ta);
+      }
     });
   });
-});
+})();
 </script>
 </body>
 </html>
