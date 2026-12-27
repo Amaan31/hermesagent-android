@@ -46,16 +46,5 @@ gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
   --default-key "$KEY_ID" -abs -o dists/stable/Release.gpg dists/stable/Release
 cp -- "$REPO_ROOT/apt-signing-key.asc" "$OUT/apt-signing-key.asc"
 deb_name="$(basename "$DEB")"
-cat > "$OUT/index.html" <<EOF
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8">
-<title>Hermes Agent Termux APT</title></head><body>
-<h1>Hermes Agent for Termux (aarch64)</h1>
-<p>Signed APT repository. Package: <a href="pool/main/h/hermes-agent/$deb_name">$deb_name</a></p>
-<p>Install in Termux:</p>
-<pre>curl -fsSL https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash</pre>
-<p>APT source: <code>deb [arch=aarch64 signed-by=\$PREFIX/etc/apt/keyrings/amaan31-hermes.gpg] https://amaan31.github.io/hermesagent-android stable main</code></p>
-<p>Signing key: <a href="apt-signing-key.asc">apt-signing-key.asc</a></p>
-</body></html>
-EOF
+sed "s/__DEB_NAME__/$deb_name/g" "$REPO_ROOT/assets/landing.html" > "$OUT/index.html"
 echo "APT repo ready in $OUT (signed by $KEY_ID)"

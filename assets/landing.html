@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Repository APT bertanda tangan untuk Hermes Agent di Termux aarch64. Pasang satu perintah, update lewat pkg upgrade.">
+<title>Hermes Agent Termux — Repository APT</title>
+<style>
+:root{
+  --paper:#faf6ef; --paper-2:#f1e9da; --ink:#1c1710; --ink-2:#5c5344;
+  --line:#ddd0ba; --accent:#b45309; --accent-ink:#fff7ea; --code-bg:#211a10; --code-ink:#f3e7cf;
+  --ok:#2f6b2f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#16120c; --paper-2:#1f1912; --ink:#f0e6d4; --ink-2:#b3a68d;
+    --line:#3a2f20; --accent:#e08a2e; --accent-ink:#1c1206; --code-bg:#0d0a06; --code-ink:#f3e7cf; --ok:#7fb069; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.65 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;}
+h1,h2{line-height:1.12;text-wrap:balance;margin:0}
+p{text-wrap:pretty}
+a{color:var(--accent)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;align-items:center;gap:18px;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{font-weight:800;letter-spacing:.02em;color:var(--ink);text-decoration:none;font-size:17px}
+.brand span{color:var(--accent)}
+.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--ink-2);text-decoration:none;font-size:14px;padding:10px 2px}
+.nav nav a:hover{color:var(--ink)}
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.hero h1{font-size:clamp(34px,6vw,58px);font-weight:850;letter-spacing:-.02em;max-width:16ch}
+.hero .lead{font-size:clamp(17px,2.4vw,20px);color:var(--ink-2);max-width:62ch;margin:18px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin-top:34px;border:1px solid var(--line);background:var(--paper-2)}
+.fact{flex:1 1 160px;padding:14px 18px;border-right:1px solid var(--line)}
+.fact:last-child{border-right:0}
+.fact b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.fact small{color:var(--ink-2);font-size:13px}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+section .sub{color:var(--ink-2);max-width:64ch;margin:0 0 22px}
+.cmd{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+  padding:18px 18px 18px 20px;margin:0 0 14px;overflow-x:auto}
+.cmd code{font:14.5px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre}
+.cmd .prompt{color:var(--accent);user-select:none}
+.copy{position:absolute;top:10px;right:10px;min-height:40px;padding:8px 14px;border-radius:8px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 13px inherit;cursor:pointer}
+.copy:active{transform:translateY(1px)}
+.copy.done{color:var(--ok);border-color:var(--ok)}
+.note{color:var(--ink-2);font-size:14.5px;max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--ink-2);font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink-2);font-weight:600;width:34%}
+td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+.btn{display:inline-block;min-height:44px;padding:11px 20px;border-radius:9px;background:var(--accent);
+  color:var(--accent-ink);font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:10px}
+footer{padding:36px 0 52px;color:var(--ink-2);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+@media (max-width:640px){
+  .hero{padding:40px 0 30px} section{padding:34px 0}
+  .fact{flex-basis:45%;border-bottom:1px solid var(--line)}
+  .btn.ghost{margin-left:0;margin-top:10px}
+  .cmd{padding-right:14px;padding-top:56px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="./">Hermes <span>Termux</span></a>
+  <nav>
+    <a href="#pasang">Pasang</a><a href="#update">Update</a>
+    <a href="#paket">Paket</a><a href="#kunci">Kunci</a>
+    <a href="https://github.com/Amaan31/hermesagent-android">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="kicker">Repository APT bertanda tangan</p>
+  <h1>Hermes Agent, native di Termux HP-mu.</h1>
+  <p class="lead">Paket Debian aarch64 yang sudah disiapkan dan ditandatangani, jadi HP tidak perlu
+  mengompilasi apa pun. Pasang satu perintah, sesudah itu update-nya lewat APT seperti paket Termux biasa.</p>
+  <div class="facts">
+    <div class="fact"><b>1.1.1-1</b><small>versi paket</small></div>
+    <div class="fact"><b>aarch64</b><small>arsitektur</small></div>
+    <div class="fact"><b>199 MB</b><small>ukuran .deb</small></div>
+    <div class="fact"><b>stable</b><small>suite APT</small></div>
+  </div>
+</div></div>
+
+<section id="pasang"><div class="wrap">
+  <h2>Pasang</h2>
+  <p class="sub">Jalankan di Termux. Installer memeriksa repository bertanda tangan ini, mengunduh paket
+  yang sudah direview, dan memverifikasi checksum-nya sebelum memasang.</p>
+  <div class="cmd"><button class="copy" data-copy="curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash">Salin</button><code><span class="prompt">$ </span>curl -fsSL --retry 6 --retry-all-errors \
+  https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh | bash</code></div>
+  <p class="note">Sesudah terpasang, jalankan <code class="mono">hermes</code> di Termux dan isi
+  kunci API serta token Telegram-mu sendiri lewat perintah setup-nya. Tidak ada kredensial yang ikut di paket ini.</p>
+</div></section>
+
+<section id="update"><div class="wrap">
+  <h2>Update</h2>
+  <p class="sub">Repository ini terdaftar sebagai sumber APT di Termux-mu, jadi versi baru datang
+  lewat jalur paket biasa, bukan unduh ulang manual.</p>
+  <div class="cmd"><button class="copy" data-copy="pkg update && pkg upgrade hermes-agent">Salin</button><code><span class="prompt">$ </span>pkg update &amp;&amp; pkg upgrade hermes-agent</code></div>
+  <div class="grid">
+    <div class="card"><h3>Fitur bawaan paket</h3>
+      <p>Termux, Telegram, cron, MCP, dan ACP sudah aktif di bundle ini, tanpa build tambahan di HP.</p></div>
+    <div class="card"><h3>Ditandatangani</h3>
+      <p>Indeks APT ditandatangani kunci Amaan31. APT menolak paket yang tanda tangannya tidak cocok.</p></div>
+    <div class="card"><h3>Checksum dipin</h3>
+      <p>SHA-256 paket dipin di installer dan di release, jadi unduhan yang berubah di tengah jalan ketahuan.</p></div>
+  </div>
+</div></section>
+
+<section id="paket"><div class="wrap">
+  <h2>Paket saat ini</h2>
+  <p class="sub">Isi repository stable sekarang. Tautan .deb langsung tersedia untuk yang mau memeriksa sendiri.</p>
+  <table>
+    <tr><th>Paket</th><td><a href="pool/main/h/hermes-agent/__DEB_NAME__">__DEB_NAME__</a></td></tr>
+    <tr><th>Versi</th><td>1.1.1-1 (aarch64)</td></tr>
+    <tr><th>SHA-256</th><td class="mono">3a60df7d6f279f45dac90f5b3522ee3c7e28e2738d18f69de17977218845709d</td></tr>
+    <tr><th>Release</th><td><a href="https://github.com/Amaan31/hermesagent-android/releases/tag/hermes-agent-termux-1.1.1-1">hermes-agent-termux-1.1.1-1</a></td></tr>
+    <tr><th>Sumber APT</th><td class="mono">deb [arch=aarch64 signed-by=$PREFIX/etc/apt/keyrings/amaan31-hermes.gpg] https://amaan31.github.io/hermesagent-android stable main</td></tr>
+    <tr><th>Indeks</th><td><a href="dists/stable/InRelease">dists/stable/InRelease</a> · <a href="dists/stable/main/binary-aarch64/Packages">Packages</a></td></tr>
+  </table>
+</div></section>
+
+<section id="kunci"><div class="wrap">
+  <h2>Kunci penandatangan</h2>
+  <p class="sub">Cocokkan fingerprint ini sebelum percaya repository-nya. Kunci publiknya bisa diunduh
+  dan dipasang installer sebagai keyring APT.</p>
+  <div class="cmd"><button class="copy" data-copy="9850 6DF5 DF84 96B5 A57D 0FB9 2359 BF8D C540 DD60">Salin</button><code>9850 6DF5 DF84 96B5 A57D  0FB9 2359 BF8D C540 DD60</code></div>
+  <p>
+    <a class="btn" href="apt-signing-key.asc">Unduh kunci publik</a>
+    <a class="btn ghost" href="https://github.com/Amaan31/hermesagent-android">Lihat repo di GitHub</a>
+  </p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Hermes Agent for Termux, repository APT oleh Amaan31.</span>
+  <a href="https://github.com/Amaan31/hermesagent-android/releases">Semua release</a>
+  <a href="dists/stable/Release">Release file</a>
+</div></footer>
+
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+      btn.textContent = "Tersalin"; btn.classList.add("done");
+      setTimeout(function () { btn.textContent = "Salin"; btn.classList.remove("done"); }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
