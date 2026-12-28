@@ -2,6 +2,14 @@
 
 ## 2026-12-28
 
+- **Bug sumber APT duplikat diperbaiki.** `scripts/setup_apt_repo.sh`
+  sebelumnya menulis `amaan31-hermes.list` tanpa membersihkan entri lama
+  yang menunjuk repo yang sama (misalnya `hermes-agent.list` dari instalasi
+  manual), sehingga APT konflik `Signed-By` dan installer gagal. Setup
+  sekarang mengonsolidasikan semua entri lama repo ini — di `sources.list`,
+  `sources.list.d/*.list`, dan `*.sources` — sebelum `apt-get update`
+  pertama, menyisakan tepat satu entri: yang ditulis setup sendiri. Entri
+  repo lain di file yang sama tetap dipertahankan.
 - **Bug jaringan endpoint publik diperbaiki di installer.** Hermes di Termux
   bisa gagal me-resolve alamat publik endpoint-nya sendiri ("Waiting for
   network", "No address associated with hostname") padahal server modelnya
