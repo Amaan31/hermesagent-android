@@ -348,6 +348,92 @@ first_run_setup() {
 }
 
 
+# Identitas hermes-agent-android (28 Des 2026): tampilan baru tanpa
+# meninggalkan ciri khas Hermes Agent, dengan identitas sendiri —
+# logo H sayap pixel (bukan caduceus), dominan ungu gradasi ke biru.
+# Dipasang sebagai skin resmi Hermes (~/.hermes/skins/) dan diaktifkan
+# lewat display.skin, jadi tampil saat `hermes` jalan dan di setup.
+# Ganti skin kapan saja dengan /skin; lewati pemasangan identitas ini
+# dengan HERMES_SKIN_SKIP=1. Salinan sumber: assets/hermes-agent-android-skin.yaml
+apply_identity_skin() {
+  if [ "${HERMES_SKIN_SKIP:-0}" = 1 ]; then
+    printf 'Identitas hermes-agent-android dilewati (HERMES_SKIN_SKIP=1).\n'
+    return 0
+  fi
+  skin_home="${HERMES_HOME:-$HOME/.hermes}"
+  skin_file="$skin_home/skins/hermes-agent-android.yaml"
+  mkdir -p "$skin_home/skins"
+  if [ -f "$skin_file" ] && [ ! -f "$skin_file.bak-identitas" ]; then
+    cp -p "$skin_file" "$skin_file.bak-identitas" 2>/dev/null || true
+  fi
+  cat > "$skin_file" <<'HERMES_SKIN_EOF'
+# Identitas hermes-agent-android (28 Des 2026).
+# Ciri khas Hermes Agent dipertahankan (banner besar, panel padat
+# tools/skills), identitasnya sendiri: logo H sayap pixel (bukan
+# caduceus), dominan ungu gradasi ke biru, aksen kecil oranye/hijau/kuning.
+# Dipasang installer ke ~/.hermes/skins/hermes-agent-android.yaml dan
+# diaktifkan lewat display.skin. Ganti skin kapan saja dengan /skin.
+name: hermes-agent-android
+description: "hermes-agent-android — ungu gradasi biru, logo H sayap pixel, dibuat oleh Amaan31"
+colors:
+  banner_border: "#7c5cff"
+  banner_title: "#b388ff"
+  banner_accent: "#9a7bff"
+  banner_dim: "#6f639e"
+  banner_text: "#e8e4d8"
+  ui_accent: "#9a7bff"
+  ui_label: "#b388ff"
+  ui_ok: "#3ddc84"
+  ui_error: "#ef5350"
+  ui_warn: "#ff8a3d"
+  prompt: "#e8e4d8"
+  input_rule: "#7c5cff"
+  response_border: "#9a7bff"
+  status_bar_bg: "#1a0f2e"
+  status_bar_text: "#cfc8e8"
+  status_bar_strong: "#b388ff"
+  status_bar_dim: "#6f639e"
+  status_bar_good: "#3ddc84"
+  status_bar_warn: "#ffc93c"
+  status_bar_bad: "#ff8a3d"
+  status_bar_critical: "#ff6b6b"
+  session_label: "#b388ff"
+  session_border: "#4a3f7a"
+  completion_menu_bg: "#1a0f2e"
+  completion_menu_current_bg: "#2b2140"
+  selection_bg: "#352a5e"
+  shell_dollar: "#4da3ff"
+  voice_status_bg: "#1a0f2e"
+branding:
+  agent_name: "Hermes Agent Android"
+  welcome: "Selamat datang di hermes-agent-android! Utusan digital, tinggal di HP-mu · dibuat oleh Amaan31. Ketik pesanmu atau /help untuk perintah."
+  goodbye: "Sampai jumpa! ✈"
+  response_label: " H Hermes "
+  prompt_symbol: "❯"
+  help_header: "(H) Perintah yang tersedia"
+tool_prefix: "┊"
+banner_logo: |-
+  [bold #c39bff]██╗  ██╗███████╗██████╗ ███╗   ███╗███████╗███████╗[/][bold #8a7cff]       █████╗  ██████╗ ███████╗███╗   ██╗████████╗[/]
+  [bold #b388ff]██║  ██║██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝[/][bold #7c8cff]      ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝[/]
+  [#a678ff]███████║█████╗  ██████╔╝██╔████╔██║█████╗  ███████╗[/][#6a9bff]█████╗███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║[/]
+  [#9670ff]██╔══██║██╔══╝  ██╔══██╗██║╚██╔╝██║██╔══╝  ╚════██║[/][#5aa8ff]╚════╝██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║[/]
+  [#8468ff]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║[/][#4da3ff]      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
+  [#7c5cff]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝[/][#3d94f5]      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]
+  [bold #b388ff]                          A  N  D  R  O  I  D[/]  [#6f639e]utusan digital, tinggal di HP-mu · dibuat oleh Amaan31[/]
+banner_hero: |-
+  [#4da3ff]●[/] [#4da3ff]╲[/]             [#b388ff]╱[/] [#b388ff]●[/]
+     [#4a505c]▄▄[/]  [#b388ff]██[/]    [#4da3ff]██[/]  [#4a505c]▄▄[/]
+    [#4a505c]▄▄▄▄[/] [#b388ff]██[/]    [#4da3ff]██[/] [#4a505c]▄▄▄▄[/]
+     [#4da3ff]▄▄[/]  [#ff8a3d]██████[/]  [#b388ff]▄▄[/]
+    [#b388ff]▄▄▄▄[/] [#b388ff]██[/]    [#4da3ff]██[/] [#b388ff]▄▄▄▄[/]
+     [#b388ff]▄▄[/]  [#b388ff]██[/]    [#4da3ff]██[/]  [#4da3ff]▄▄[/]
+        [#4da3ff]· · ✈ · ·[/] [#ffc93c]●[/]
+  [#b388ff]hermes-agent-[/][#4da3ff]android[/]
+HERMES_SKIN_EOF
+  hermes config set display.skin hermes-agent-android </dev/null
+  printf 'Identitas hermes-agent-android aktif (skin ungu gradasi biru, logo H sayap pixel).\n'
+}
+
 # Jalur root/su (28 Des 2026): installer lewat su/root bisa gagal DNS total
 # karena resolver Android menolak konteks su, padahal Termux asli sehat.
 # Diuji di awal install; bila gagal, nameserver publik ditulis ke
@@ -495,6 +581,9 @@ hermes config set model.max_tokens "$RECOVERY_MAX_TOKENS" </dev/null
 
 step "Setup awal Hermes"
 first_run_setup
+
+step "Memasang identitas hermes-agent-android"
+apply_identity_skin
 
 step "Memastikan endpoint Hermes terjangkau dari Termux"
 configure_reachable_endpoint

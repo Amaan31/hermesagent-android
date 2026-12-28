@@ -2,6 +2,17 @@
 
 ## 2026-12-28
 
+- **Identitas hermes-agent-android live.** Tampilan baru tanpa
+  meninggalkan ciri khas Hermes Agent, dengan identitas sendiri: logo H
+  sayap pixel (bukan caduceus), dominan ungu gradasi ke biru, aksen kecil
+  oranye/hijau/kuning, tagline "utusan digital, tinggal di HP-mu · dibuat
+  oleh Amaan31". Installer memasangnya sebagai skin resmi Hermes
+  (`~/.hermes/skins/hermes-agent-android.yaml`, sumber di
+  `assets/hermes-agent-android-skin.yaml`) dan mengaktifkannya lewat
+  `display.skin`, jadi tampil saat `hermes` jalan. Ganti skin kapan saja
+  dengan `/skin`; lewati dengan `HERMES_SKIN_SKIP=1`. Landing APT ikut
+  memakai identitas yang sama.
+
 - **Setup awal user baru di installer.** Config segar hasil install bersih
   sebelumnya belum punya endpoint/model/API key, jadi user baru belum bisa
   chat dan harus mencari sendiri cara konfigurasinya. Installer sekarang

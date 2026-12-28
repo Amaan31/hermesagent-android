@@ -29,6 +29,11 @@ repo APT bertanda tangan di GitHub Pages:
   `SOUL.md` opsional. API key dan token tampil di layar pas diketik dan
   hanya disimpan di HP itu sendiri (`~/.hermes/.env`). Config yang sudah
   terkonfigurasi tidak ditanya lagi.
+- **Identitas hermes-agent-android** — tampilan CLI sendiri: logo H sayap
+  pixel, dominan ungu gradasi ke biru, ciri khas Hermes Agent (banner
+  besar, panel tools/skills) dipertahankan. Installer memasang skin-nya
+  dan mengaktifkannya; ganti kapan saja dengan `/skin`, atau lewati
+  pemasangannya dengan `HERMES_SKIN_SKIP=1`.
 - **Endpoint otomatis saat install** — installer menguji `base_url` dari
   Termux; bila alamat publiknya tidak bisa di-resolve/dihubungi (bug
   "Waiting for network"), Hermes diarahkan otomatis ke endpoint lokal yang
