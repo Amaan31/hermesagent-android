@@ -23,6 +23,11 @@ repo APT bertanda tangan di GitHub Pages:
 - **Profil fitur Termux lengkap** — Telegram, cron, MCP, dan ACP.
 - **Konfigurasi aman** — `~/.hermes` dipertahankan saat pasang ulang/upgrade,
   konfigurasi lama dimigrasi, gateway direstart otomatis.
+- **Endpoint otomatis saat install** — installer menguji `base_url` dari
+  Termux; bila alamat publiknya tidak bisa di-resolve/dihubungi (bug
+  "Waiting for network"), Hermes diarahkan otomatis ke endpoint lokal yang
+  hidup di HP yang sama, config dibackup dulu. Endpoint yang sudah
+  terjangkau tidak diubah.
 - **Repo APT bertanda tangan** — fingerprint kunci
   `98506DF5DF8496B5A57D0FB92359BF8DC540DD60` (`apt-signing-key.asc`).
 
@@ -40,6 +45,20 @@ Atau aktifkan repo APT-nya sekali, lalu pasang seperti paket biasa:
 curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/scripts/setup_apt_repo.sh | bash
 pkg install hermes-agent
 ```
+
+## Endpoint otomatis saat install
+
+Tidak perlu tutorial perbaikan terpisah. Di akhir install, installer membaca
+`base_url` di `~/.hermes/config.yaml` dan mengujinya dari Termux. Kalau
+terjangkau, tidak ada yang diubah. Kalau gagal resolve/koneksi — misalnya
+server model jalan di HP yang sama tetapi alamat publiknya tidak bisa
+di-resolve dari user Termux — installer mencari endpoint lokal yang hidup
+(`127.0.0.1`, gateway, atau container di HP yang sama), membackup config,
+lalu mengganti `base_url` ke endpoint lokal itu sebelum gateway direstart.
+Untuk memaksa alamat tertentu:
+`HERMES_LOCAL_ENDPOINT=http://<ip-lokal>:<port>/v1` sebelum menjalankan
+installer. Script yang sama untuk pemakaian manual ada di
+[`scripts/hermes-endpoint-fix.sh`](scripts/hermes-endpoint-fix.sh).
 
 ## Penggunaan
 

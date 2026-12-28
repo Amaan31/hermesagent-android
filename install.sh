@@ -121,6 +121,81 @@ download_verified_package() {
   fail "package transfer is still incomplete at $partial_bytes bytes; rerun the same curl command to resume it"
 }
 
+
+# Bug jaringan 28 Des 2026: Hermes di Termux bisa gagal me-resolve alamat
+# publik endpoint-nya sendiri ("Waiting for network", "No address associated
+# with hostname") padahal server modelnya jalan di HP yang sama. Jalan
+# termudahnya dikonfigurasi sekalian di awal install: uji base_url yang ada,
+# dan bila tidak terjangkau dari Termux, arahkan otomatis ke endpoint lokal
+# yang hidup. Idempoten: endpoint yang sudah terjangkau tidak diubah.
+endpoint_alive() {
+  endpoint_code="$(curl -s -o /dev/null -w '%{http_code}' \
+    --connect-timeout 3 --max-time 6 "${1%/}/models" 2>/dev/null)" || return 1
+  [ -n "$endpoint_code" ] && [ "$endpoint_code" != 000 ]
+}
+
+configure_reachable_endpoint() {
+  endpoint_config="${HERMES_HOME:-$HOME/.hermes}/config.yaml"
+  [ -f "$endpoint_config" ] || return 0
+  endpoint_current="$(grep -E '^[[:space:]]*base_url:' "$endpoint_config" | head -1 | \
+    sed -E 's/^[[:space:]]*base_url:[[:space:]]*//; s/^["'\'']//; s/["'\'']$//' || true)"
+  [ -n "$endpoint_current" ] || return 0
+  if endpoint_alive "$endpoint_current"; then
+    printf 'Endpoint Hermes terjangkau dari Termux: %s\n' "$endpoint_current"
+    return 0
+  fi
+  printf 'Endpoint %s tidak terjangkau dari Termux; mencari endpoint lokal...\n' \
+    "$endpoint_current"
+  endpoint_candidates=""
+  [ -n "${HERMES_LOCAL_ENDPOINT:-}" ] && \
+    endpoint_candidates="$endpoint_candidates $HERMES_LOCAL_ENDPOINT"
+  for endpoint_port in 3001 3002 8080 8000 11434 1234; do
+    endpoint_candidates="$endpoint_candidates http://127.0.0.1:$endpoint_port/v1"
+  done
+  if command -v ip >/dev/null 2>&1; then
+    endpoint_gateway="$(ip route 2>/dev/null | awk '/^default/ {print $3; exit}')"
+    if [ -n "$endpoint_gateway" ]; then
+      for endpoint_port in 3001 3002 8080 8000 11434 1234; do
+        endpoint_candidates="$endpoint_candidates http://$endpoint_gateway:$endpoint_port/v1"
+      done
+    fi
+    for endpoint_ip in $(ip -4 addr 2>/dev/null | awk '/inet / {print $2}' | cut -d/ -f1); do
+      case "$endpoint_ip" in 127.*) continue ;; esac
+      endpoint_base="$(printf '%s' "$endpoint_ip" | sed -E 's/\.[0-9]+$/.1/')"
+      for endpoint_port in 3001 3002 8080 8000 11434 1234; do
+        endpoint_candidates="$endpoint_candidates http://$endpoint_base:$endpoint_port/v1"
+      done
+    done
+  fi
+  endpoint_found=""
+  for endpoint_candidate in $endpoint_candidates; do
+    [ "$endpoint_candidate" = "$endpoint_current" ] && continue
+    if endpoint_alive "$endpoint_candidate"; then
+      endpoint_found="$endpoint_candidate"
+      break
+    fi
+  done
+  if [ -z "$endpoint_found" ]; then
+    printf 'Tidak ada endpoint lokal yang hidup; base_url tidak diubah.\n' >&2
+    printf 'Jalankan server model di HP ini lalu ulangi installer, atau set HERMES_LOCAL_ENDPOINT.\n' >&2
+    return 0
+  fi
+  endpoint_backup="$endpoint_config.bak-endpoint-$(date +%Y%m%d%H%M%S)"
+  cp -p "$endpoint_config" "$endpoint_backup"
+  endpoint_tmp="$(mktemp "${TMPDIR:-$PREFIX/tmp}/hermes-config.XXXXXX")"
+  awk -v new_url="$endpoint_found" '
+    !done && /^[[:space:]]*base_url:/ {
+      sub(/base_url:.*/, "base_url: " new_url); done=1
+    }
+    { print }
+  ' "$endpoint_config" > "$endpoint_tmp"
+  cat "$endpoint_tmp" > "$endpoint_config"
+  rm -f "$endpoint_tmp"
+  printf 'base_url diarahkan ke endpoint lokal: %s -> %s\n' \
+    "$endpoint_current" "$endpoint_found"
+  printf 'Backup config: %s\n' "$endpoint_backup"
+}
+
 [ "${PREFIX:-}" = "$EXPECTED_PREFIX" ] || fail "run this inside the official Termux app"
 [ "$(dpkg --print-architecture 2>/dev/null || true)" = aarch64 ] || \
   fail "only Termux aarch64 is currently supported"
@@ -209,6 +284,9 @@ hash -r
 step "Preserving configuration and applying the affordable OpenRouter output cap"
 hermes config migrate </dev/null >/dev/null 2>&1 || true
 hermes config set model.max_tokens "$RECOVERY_MAX_TOKENS" </dev/null
+
+step "Memastikan endpoint Hermes terjangkau dari Termux"
+configure_reachable_endpoint
 
 step "Verifying APT-managed update behavior"
 version_output="$(hermes --version)"
