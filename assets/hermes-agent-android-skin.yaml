@@ -36,7 +36,7 @@ colors:
   shell_dollar: "#4da3ff"
   voice_status_bg: "#1a0f2e"
 branding:
-  agent_name: "Hermes Agent Android"
+  agent_name: "H · Hermes Agent Android"
   welcome: "Selamat datang di hermes-agent-android! Utusan digital, tinggal di HP-mu · dibuat oleh Amaan31. Ketik pesanmu atau /help untuk perintah."
   goodbye: "Sampai jumpa! ✈"
   response_label: " H Hermes "
