@@ -416,12 +416,13 @@ branding:
   help_header: "[+] Perintah yang tersedia"
 tool_prefix: "┊"
 banner_logo: |-
-  [bold #eeeade]██      ██  ██████████  ████████    ██      ██  ██████████    ████████[/]
-  [bold #eeeade]██      ██  ██          ██      ██  ████  ████  ██          ██[/]
-  [bold #eeeade]██████████  ████████    ████████    ██  ██  ██  ████████      ██████[/]
-  [bold #eeeade]██      ██  ██          ██  ██      ██      ██  ██                  ██[/]
-  [bold #eeeade]██      ██  ██████████  ██    ██    ██      ██  ██████████  ████████[/][bold #e4572e]_[/]
-  [bold #e4572e]A  N  D  R  O  I  D[/]  [#a99a83]utusan digital, tinggal di HP-mu · dibuat oleh Amaan31[/]
+  [bold #eeeade]██   ██ ███████ ██████  ██   ██ ███████  ██████[/]
+  [bold #eeeade]██   ██ ██      ██   ██ ███ ███ ██      ██[/]
+  [bold #eeeade]███████ █████   ██████  ██ █ ██ █████    █████[/]
+  [bold #eeeade]██   ██ ██      ██  ██  ██   ██ ██           ██[/]
+  [bold #eeeade]██   ██ ███████ ██   ██ ██   ██ ███████ ██████[/][bold #e4572e]_[/]
+  [bold #e4572e]A  N  D  R  O  I  D[/]  [#a99a83]utusan digital, tinggal di HP-mu[/]
+  [#a99a83]dibuat oleh Amaan31 · aarch64[/]
 banner_hero: |-
   [bold #eeeade]██      ██[/]
   [bold #eeeade]██      ██[/]
@@ -433,6 +434,72 @@ banner_hero: |-
 HERMES_SKIN_EOF
   hermes config set display.skin hermes-agent-android </dev/null
   printf 'Identitas hermes-agent-android aktif (skin cokelat hitam, krem, oranye).\n'
+}
+
+# Portrait HP (28 Des 2026): upstream memaksa banner ringkas di Termux
+# (fast CLI compact + ambang 80/95 kolom), jadi banner besar dan panel
+# tidak pernah tampil di HP portrait (~56 kolom). Patch idempoten ke
+# file terpasang: compact hanya bila <50 kolom, banner logo 47 kolom
+# tampil >=50, panel ditumpuk satu kolom di <80 (hero duplikat dibuang,
+# tools dibatasi 5 toolset). Backup .bak-portrait; pola tidak ketemu
+# (upstream berubah) hanya diperingatkan, install tidak digagalkan.
+apply_portrait_banner() {
+  if [ "${HERMES_SKIN_SKIP:-0}" = 1 ]; then
+    return 0
+  fi
+  portrait_py="$PREFIX/lib/hermes-agent/venv/bin/python"
+  [ -x "$portrait_py" ] || portrait_py="$(command -v python3 || true)"
+  if [ -z "$portrait_py" ]; then
+    printf 'Banner portrait dilewati: python tidak ketemu.\n' >&2
+    return 0
+  fi
+  HERMES_PREFIX="$PREFIX" "$portrait_py" - <<'HERMES_PORTRAIT_EOF' || printf 'Banner portrait gagal dipatch; tampilan ringkas tetap jalan.\n' >&2
+import os, pathlib, shutil
+base = pathlib.Path(os.environ["HERMES_PREFIX"]) / "lib/hermes-agent/app/hermes_cli"
+def patch(name, pairs):
+    path = base / name
+    if not path.exists():
+        print(f"banner portrait: {name} tidak ada, dilewati"); return
+    s = path.read_text(); orig = s
+    for old, new in pairs:
+        if new in s: continue
+        if old not in s:
+            print(f"banner portrait: pola tidak ketemu di {name}: {old[:60]}"); continue
+        s = s.replace(old, new, 1)
+    if s != orig:
+        bak = path.with_suffix(path.suffix + ".bak-portrait")
+        if not bak.exists(): shutil.copy2(path, bak)
+        path.write_text(s); print(f"banner portrait: {name} dipatch")
+patch("main.py", [(
+    "            args.compact = True\n",
+    "            args.compact = shutil.get_terminal_size().columns < 50  # portrait HP: banner besar (hermes-agent-android)\n")])
+patch("cli_info_mixin.py", [(
+    "if cli.compact or shutil.get_terminal_size().columns < 80 or (store is not None and inventory is None):",
+    "if cli.compact or shutil.get_terminal_size().columns < 50:  # portrait HP: banner besar tetap tampil (hermes-agent-android)")])
+patch("banner.py", [
+    ("if shutil.get_terminal_size().columns >= 95:",
+     "if shutil.get_terminal_size().columns >= 50:  # portrait HP (hermes-agent-android)"),
+    ("right_col_width = max(int(shutil.get_terminal_size().columns * 0.6) - 10, 30)",
+     "right_col_width = max(shutil.get_terminal_size().columns - 16, 30) if shutil.get_terminal_size().columns < 80 else max(int(shutil.get_terminal_size().columns * 0.6) - 10, 30)"),
+    ("""    layout_table = Table.grid(padding=(0, 2))
+    layout_table.add_column("left", justify="left")
+    layout_table.add_column("right", justify="left")
+    layout_table.add_row("\\n".join(left_lines), "\\n".join(right_lines))""",
+     """    if shutil.get_terminal_size().columns < 80:
+        # Portrait HP: panel satu kolom ditumpuk (hermes-agent-android).
+        layout_table = Table.grid(padding=(0, 2))
+        layout_table.add_column("portrait", justify="left")
+        _skills_at = next((i for i, l in enumerate(right_lines) if "Available Skills" in l), len(right_lines))
+        layout_table.add_row("\\n".join(left_lines[3:]))
+        layout_table.add_row("\\n".join(right_lines[:6] + right_lines[max(_skills_at - 1, 6):]))
+    else:
+        layout_table = Table.grid(padding=(0, 2))
+        layout_table.add_column("left", justify="left")
+        layout_table.add_column("right", justify="left")
+        layout_table.add_row("\\n".join(left_lines), "\\n".join(right_lines))"""),
+])
+print("Banner portrait HP aktif (banner besar + panel satu kolom).")
+HERMES_PORTRAIT_EOF
 }
 
 # Jalur root/su (28 Des 2026): installer lewat su/root bisa gagal DNS total
@@ -585,6 +652,7 @@ first_run_setup
 
 step "Memasang identitas hermes-agent-android"
 apply_identity_skin
+apply_portrait_banner
 
 step "Memastikan endpoint Hermes terjangkau dari Termux"
 configure_reachable_endpoint

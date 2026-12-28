@@ -32,7 +32,8 @@ repo APT bertanda tangan di GitHub Pages:
 - **Identitas hermes-agent-android** — tampilan CLI sendiri: warna web
   landing-nya (cokelat hitam, krem, oranye) diadaptasi ke susunan khas
   Termux, ciri khas Hermes Agent (banner besar, panel tools/skills)
-  dipertahankan. Installer memasang skin-nya
+  dipertahankan dan disesuaikan portrait HP (banner 47 kolom, panel
+  satu kolom). Installer memasang skin-nya
   dan mengaktifkannya; ganti kapan saja dengan `/skin`, atau lewati
   pemasangannya dengan `HERMES_SKIN_SKIP=1`.
 - **Endpoint otomatis saat install** — installer menguji `base_url` dari

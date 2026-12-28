@@ -46,12 +46,13 @@ branding:
   help_header: "[+] Perintah yang tersedia"
 tool_prefix: "┊"
 banner_logo: |-
-  [bold #eeeade]██      ██  ██████████  ████████    ██      ██  ██████████    ████████[/]
-  [bold #eeeade]██      ██  ██          ██      ██  ████  ████  ██          ██[/]
-  [bold #eeeade]██████████  ████████    ████████    ██  ██  ██  ████████      ██████[/]
-  [bold #eeeade]██      ██  ██          ██  ██      ██      ██  ██                  ██[/]
-  [bold #eeeade]██      ██  ██████████  ██    ██    ██      ██  ██████████  ████████[/][bold #e4572e]_[/]
-  [bold #e4572e]A  N  D  R  O  I  D[/]  [#a99a83]utusan digital, tinggal di HP-mu · dibuat oleh Amaan31[/]
+  [bold #eeeade]██   ██ ███████ ██████  ██   ██ ███████  ██████[/]
+  [bold #eeeade]██   ██ ██      ██   ██ ███ ███ ██      ██[/]
+  [bold #eeeade]███████ █████   ██████  ██ █ ██ █████    █████[/]
+  [bold #eeeade]██   ██ ██      ██  ██  ██   ██ ██           ██[/]
+  [bold #eeeade]██   ██ ███████ ██   ██ ██   ██ ███████ ██████[/][bold #e4572e]_[/]
+  [bold #e4572e]A  N  D  R  O  I  D[/]  [#a99a83]utusan digital, tinggal di HP-mu[/]
+  [#a99a83]dibuat oleh Amaan31 · aarch64[/]
 banner_hero: |-
   [bold #eeeade]██      ██[/]
   [bold #eeeade]██      ██[/]

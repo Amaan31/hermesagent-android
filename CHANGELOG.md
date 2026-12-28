@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+- **Banner disesuaikan portrait HP.** Banner blok HERMES di skin
+  dipersempit jadi 47 kolom (sebelumnya 72) supaya muat dan tampil besar
+  di Termux portrait (~59 kolom), bukan jatuh ke header ringkas. Panel
+  sesi tampil satu kolom di portrait. Warna tetap cokelat hitam, krem,
+  oranye dari web landing.
+
 - **Identitas hermes-agent-android live.** Tampilan baru tanpa
   meninggalkan ciri khas Hermes Agent, dengan identitas sendiri: warna
   web landing-nya (cokelat hitam, krem, oranye) diadaptasi ke susunan
