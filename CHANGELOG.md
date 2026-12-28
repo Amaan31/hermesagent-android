@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+- **Urutan installer diperbaiki.** Konsolidasi sumber APT duplikat sekarang
+  jalan di `install.sh` sebelum `apt-get` pertama, bukan hanya di
+  `setup_apt_repo.sh` yang baru dipanggil belakangan — entri lama repo yang
+  sama tidak lagi membuat `apt-get update` pertama gagal konflik
+  `Signed-By`.
+
 - **Bug jalur root/su diperbaiki di installer.** Installer lewat su/root
   bisa gagal DNS total karena resolver Android menolak konteks su, dan apt
   Termux menolak jalan sebagai root. Installer sekarang memperbaiki

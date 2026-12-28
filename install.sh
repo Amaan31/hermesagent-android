@@ -260,6 +260,40 @@ ensure_dns
 remove_incomplete_package hermes-agent Hermes
 remove_incomplete_package python3.13 python3.13
 
+
+# Konsolidasi sumber APT duplikat repo ini SEBELUM apt-get pertama:
+# entri lama (mis. hermes-agent.list manual) yang menunjuk repo sama dengan
+# signed-by berbeda membuat apt-get update pertama gagal konflik Signed-By,
+# sebelum setup_apt_repo.sh sempat jalan. Logika sama dengan setup script.
+consolidate_old_apt_sources() {
+  repo_marker="amaan31.github.io/hermesagent-android"
+  apt_base_url="${HERMES_APT_URL:-https://amaan31.github.io/hermesagent-android}"
+  sources_dir="$PREFIX/etc/apt/sources.list.d"
+  mkdir -p "$sources_dir"
+  for file in "$PREFIX/etc/apt/sources.list" "$sources_dir"/*.list; do
+    [ -f "$file" ] || continue
+    grep -qF -e "$repo_marker" -e "$apt_base_url" "$file" 2>/dev/null || continue
+    tmp="$(mktemp "${TMPDIR:-$PREFIX/tmp}/hermes-sources.XXXXXX")"
+    grep -vF -e "$repo_marker" -e "$apt_base_url" "$file" > "$tmp" || true
+    if grep -q '[^[:space:]#]' "$tmp"; then mv -f "$tmp" "$file";
+    else rm -f "$tmp" "$file"; fi
+    echo "Consolidated duplicate APT source before first apt-get: $file"
+  done
+  for file in "$sources_dir"/*.sources; do
+    [ -f "$file" ] || continue
+    grep -qF -e "$repo_marker" -e "$apt_base_url" "$file" 2>/dev/null || continue
+    tmp="$(mktemp "${TMPDIR:-$PREFIX/tmp}/hermes-sources.XXXXXX")"
+    awk -v marker="$repo_marker" -v url="$apt_base_url" \
+      'BEGIN { RS = ""; ORS = "\n\n" } index($0, marker) == 0 && index($0, url) == 0 { print }' \
+      "$file" > "$tmp"
+    if grep -q '[^[:space:]#]' "$tmp"; then mv -f "$tmp" "$file";
+    else rm -f "$tmp" "$file"; fi
+    echo "Consolidated duplicate APT source before first apt-get: $file"
+  done
+}
+
+consolidate_old_apt_sources
+
 step "Checking official Termux package consistency"
 base_ok=true
 apt-get -o Acquire::Retries=4 -o APT::Update::Error-Mode=any update </dev/null >/dev/null 2>&1 || base_ok=false
