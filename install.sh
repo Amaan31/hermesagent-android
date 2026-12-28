@@ -196,41 +196,6 @@ configure_reachable_endpoint() {
   printf 'Backup config: %s\n' "$endpoint_backup"
 }
 
-# Jalur root/su (28 Des 2026): installer yang dijalankan lewat su/root bisa
-# gagal DNS total ("No address associated with hostname") karena resolver
-# Android menolak konteks su, padahal di aplikasi Termux asli sehat. Jalan
-# termudahnya diperbaiki sekalian di awal install: uji resolusi nama, dan
-# bila gagal, tulis nameserver publik ke resolv.conf Termux (backup dulu)
-# supaya apt/curl proses install ini bisa resolve. Idempoten dan tidak
-# mengubah apa pun bila DNS sudah sehat, termasuk install normal tanpa root.
-dns_resolves() {
-  curl -s -o /dev/null --connect-timeout 4 --max-time 8 \
-    https://packages.termux.dev/ 2>/dev/null
-}
-
-ensure_dns() {
-  if dns_resolves; then
-    return 0
-  fi
-  printf 'DNS tidak bisa me-resolve dari konteks ini (uid %s); memperbaiki resolver...\n' \
-    "$(id -u 2>/dev/null || printf '?')"
-  resolv_conf="$PREFIX/etc/resolv.conf"
-  mkdir -p "$PREFIX/etc"
-  if [ -f "$resolv_conf" ] && [ ! -f "$resolv_conf.hermes-backup" ]; then
-    cp -p "$resolv_conf" "$resolv_conf.hermes-backup" 2>/dev/null || true
-  fi
-  if printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$resolv_conf" 2>/dev/null; then
-    printf 'Nameserver publik ditulis ke %s\n' "$resolv_conf"
-  else
-    printf 'Tidak bisa menulis %s; lanjut dengan resolver bawaan.\n' "$resolv_conf" >&2
-  fi
-  if dns_resolves; then
-    printf 'DNS sekarang bisa me-resolve.\n'
-  else
-    printf 'DNS masih gagal; apt mungkin gagal. Jalankan installer dari aplikasi Termux biasa bila ini berlanjut.\n' >&2
-  fi
-}
-
 [ "${PREFIX:-}" = "$EXPECTED_PREFIX" ] || fail "run this inside the official Termux app"
 [ "$(dpkg --print-architecture 2>/dev/null || true)" = aarch64 ] || \
   fail "only Termux aarch64 is currently supported"
@@ -241,7 +206,6 @@ esac
 
 mkdir -p "${TMPDIR:-$PREFIX/tmp}" "$HOME/.hermes/logs"
 export DEBIAN_FRONTEND=noninteractive TERMUX_PKG_NO_MIRROR_SELECT=1
-ensure_dns
 
 # Clear only interrupted package transactions before asking APT to simulate
 # repository consistency. Otherwise an unpacked +termux1 can make an unrelated
