@@ -23,6 +23,12 @@ repo APT bertanda tangan di GitHub Pages:
 - **Profil fitur Termux lengkap** — Telegram, cron, MCP, dan ACP.
 - **Konfigurasi aman** — `~/.hermes` dipertahankan saat pasang ulang/upgrade,
   konfigurasi lama dimigrasi, gateway direstart otomatis.
+- **Setup awal saat install** — user baru ditanya konfigurasi pertamanya
+  sekalian di akhir install, sama seperti Hermes asli: endpoint, API key,
+  dan model wajib; Telegram (token + ID yang diizinkan) dan persona
+  `SOUL.md` opsional. API key dan token tampil di layar pas diketik dan
+  hanya disimpan di HP itu sendiri (`~/.hermes/.env`). Config yang sudah
+  terkonfigurasi tidak ditanya lagi.
 - **Endpoint otomatis saat install** — installer menguji `base_url` dari
   Termux; bila alamat publiknya tidak bisa di-resolve/dihubungi (bug
   "Waiting for network"), Hermes diarahkan otomatis ke endpoint lokal yang
@@ -45,6 +51,20 @@ Atau aktifkan repo APT-nya sekali, lalu pasang seperti paket biasa:
 curl -fsSL --retry 6 --retry-all-errors https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/scripts/setup_apt_repo.sh | bash
 pkg install hermes-agent
 ```
+
+## Setup awal
+
+Install bersih belum bisa langsung chat — memang harus konfigurasi dulu.
+Di akhir install, installer menanyakan konfigurasi pertama satu per satu
+di terminal: endpoint provider, API key, dan model (wajib), lalu Telegram
+dan persona agent (opsional, bisa dilewati). API key dan token Telegram
+tampil di layar pas diketik biar tidak bingung, dan hanya disimpan di HP
+itu sendiri. Sesudahnya gateway direstart dan Hermes siap dipakai.
+Untuk install non-interaktif, set `HERMES_SETUP_ENDPOINT`,
+`HERMES_SETUP_API_KEY`, dan `HERMES_SETUP_MODEL` sebelum menjalankan
+installer (Telegram/persona: `HERMES_SETUP_TELEGRAM_TOKEN`,
+`HERMES_SETUP_TELEGRAM_ALLOWED`, `HERMES_SETUP_PERSONA`), atau
+`HERMES_SETUP_SKIP=1` untuk melewati dan menjalankan `hermes setup` nanti.
 
 ## Endpoint otomatis saat install
 

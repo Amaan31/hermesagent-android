@@ -18,14 +18,16 @@ fi
 
 # A program launched by a streamed `curl | bash` installer shares the script's
 # input pipe and can accidentally consume commands that Bash has not read yet.
-# Materialize the installer first so pkg, apt, and Hermes always get /dev/null.
+# Materialize the installer first; pkg/apt get /dev/null, setup awal membaca
+# jawaban dari terminal (/dev/tty) supaya curl | bash tetap bisa tanya-jawab.
 if [ "${HERMES_RECOVERY_FILE_RUN:-0}" != 1 ] && [ -z "${BASH_SOURCE[0]:-}" ]; then
   bootstrap_dir="${TMPDIR:-/data/data/com.termux/files/usr/tmp}"
   mkdir -p "$bootstrap_dir"
   bootstrap="$(mktemp "$bootstrap_dir/hermes-recovery.XXXXXX")"
   trap 'rm -f "$bootstrap"' EXIT
   curl -fsSL --retry 6 --retry-all-errors "$INSTALL_URL" -o "$bootstrap"
-  if HERMES_RECOVERY_FILE_RUN=1 bash "$bootstrap" </dev/null; then
+  if [ -r /dev/tty ]; then bootstrap_input=/dev/tty; else bootstrap_input=/dev/null; fi
+  if HERMES_RECOVERY_FILE_RUN=1 bash "$bootstrap" <"$bootstrap_input"; then
     bootstrap_status=0
   else
     bootstrap_status=$?
@@ -42,7 +44,8 @@ if [ "$(id -u 2>/dev/null || printf 1)" = 0 ] && [ "${HERMES_ROOT_REEXEC:-0}" !=
   termux_uid="$(stat -c %u "$PREFIX" 2>/dev/null || true)"
   if [ -n "$termux_uid" ] && [ "$termux_uid" != 0 ] && [ -n "${BASH_SOURCE[0]:-}" ]; then
     printf 'Installer jalan sebagai root; turun ke user Termux (uid %s)...\n' "$termux_uid"
-    exec su -G 3003 -G 3004 "$termux_uid" -c "env HOME=/data/data/com.termux/files/home PREFIX=$PREFIX PATH=$PREFIX/bin:/system/bin TMPDIR=$PREFIX/tmp HERMES_RECOVERY_FILE_RUN=1 HERMES_ROOT_REEXEC=1 bash '${BASH_SOURCE[0]}' </dev/null"
+    if [ -r /dev/tty ]; then root_input=/dev/tty; else root_input=/dev/null; fi
+    exec su -G 3003 -G 3004 "$termux_uid" -c "env HOME=/data/data/com.termux/files/home PREFIX=$PREFIX PATH=$PREFIX/bin:/system/bin TMPDIR=$PREFIX/tmp HERMES_RECOVERY_FILE_RUN=1 HERMES_ROOT_REEXEC=1 bash '${BASH_SOURCE[0]}' <$root_input"
   fi
 fi
 
@@ -221,6 +224,130 @@ configure_reachable_endpoint() {
 }
 
 
+# Setup awal user baru (28 Des 2026): config segar hasil install bersih
+# belum punya endpoint/model/API key, jadi user baru belum bisa chat.
+# Sama seperti Hermes asli, konfigurasi pertama ditanyakan sekalian di
+# akhir install: endpoint, API key, dan model wajib; Telegram (token +
+# ID yang diizinkan) dan persona SOUL.md opsional. API key dan token
+# TAMPIL di layar pas diketik (keputusan Amaan, biar tidak bingung) dan
+# hanya disimpan di HP ini (~/.hermes/.env, mode 600). Config yang sudah
+# terkonfigurasi tidak ditanya lagi. Non-interaktif: set
+# HERMES_SETUP_ENDPOINT/HERMES_SETUP_API_KEY/HERMES_SETUP_MODEL (plus
+# HERMES_SETUP_TELEGRAM_TOKEN/HERMES_SETUP_TELEGRAM_ALLOWED/
+# HERMES_SETUP_PERSONA bila mau), atau HERMES_SETUP_SKIP=1 untuk melewati.
+setup_env_set() {
+  setup_env_file="$1"; setup_env_key="$2"; setup_env_value="$3"
+  mkdir -p "$(dirname "$setup_env_file")" "${TMPDIR:-$PREFIX/tmp}"
+  touch "$setup_env_file"
+  setup_env_tmp="$(mktemp "${TMPDIR:-$PREFIX/tmp}/hermes-env.XXXXXX")"
+  grep -v "^${setup_env_key}=" "$setup_env_file" > "$setup_env_tmp" || true
+  printf '%s=%s\n' "$setup_env_key" "$setup_env_value" >> "$setup_env_tmp"
+  cat "$setup_env_tmp" > "$setup_env_file"
+  rm -f "$setup_env_tmp"
+  chmod 600 "$setup_env_file" 2>/dev/null || true
+}
+
+setup_ask() {
+  # setup_ask <variabel> <prompt> [default]; jawaban tampil di layar.
+  setup_ask_var="$1"; setup_ask_prompt="$2"; setup_ask_default="${3:-}"
+  if [ -n "$setup_ask_default" ]; then
+    setup_ask_prompt="$setup_ask_prompt [$setup_ask_default]: "
+  else
+    setup_ask_prompt="$setup_ask_prompt: "
+  fi
+  printf '%s' "$setup_ask_prompt"
+  if [ -r /dev/tty ]; then
+    IFS= read -r setup_ask_value </dev/tty || return 1
+  else
+    IFS= read -r setup_ask_value || return 1
+  fi
+  [ -n "$setup_ask_value" ] || setup_ask_value="$setup_ask_default"
+  printf -v "$setup_ask_var" '%s' "$setup_ask_value"
+}
+
+first_run_setup() {
+  setup_home="${HERMES_HOME:-$HOME/.hermes}"
+  setup_config="$setup_home/config.yaml"
+  setup_env="$setup_home/.env"
+  if [ "${HERMES_SETUP_SKIP:-0}" = 1 ]; then
+    printf 'Setup awal dilewati (HERMES_SETUP_SKIP=1). Jalankan hermes setup nanti.\n'
+    return 0
+  fi
+  if [ -f "$setup_config" ] &&
+     grep -Eq '^[[:space:]]*base_url:[[:space:]]*[^[:space:]]' "$setup_config" &&
+     grep -Eq '^[[:space:]]*default:[[:space:]]*[^[:space:]]' "$setup_config" &&
+     { grep -Eq '^[[:space:]]*api_key' "$setup_config" ||
+       { [ -f "$setup_env" ] && grep -Eq '^[A-Z_]*API_KEY=.+' "$setup_env"; }; }; then
+    printf 'Hermes sudah terkonfigurasi; setup awal tidak ditanya lagi.\n'
+    return 0
+  fi
+  setup_endpoint="${HERMES_SETUP_ENDPOINT:-}"
+  setup_api_key="${HERMES_SETUP_API_KEY:-}"
+  setup_model="${HERMES_SETUP_MODEL:-}"
+  setup_tg_token="${HERMES_SETUP_TELEGRAM_TOKEN:-}"
+  setup_tg_allowed="${HERMES_SETUP_TELEGRAM_ALLOWED:-}"
+  setup_persona="${HERMES_SETUP_PERSONA:-}"
+  if [ -z "$setup_endpoint" ] || [ -z "$setup_api_key" ] || [ -z "$setup_model" ]; then
+    if [ ! -r /dev/tty ] && [ ! -t 0 ]; then
+      printf 'Hermes belum terkonfigurasi dan tidak ada terminal untuk bertanya.\n' >&2
+      printf 'Jalankan hermes setup, atau ulangi installer dengan HERMES_SETUP_ENDPOINT, HERMES_SETUP_API_KEY, dan HERMES_SETUP_MODEL.\n' >&2
+      return 0
+    fi
+    printf '\nSetup awal Hermes — tiga hal wajib, sisanya opsional.\n'
+    printf 'API key dan token tampil di layar pas diketik, disimpan hanya di HP ini.\n'
+    while [ -z "$setup_endpoint" ]; do
+      setup_ask setup_endpoint 'Endpoint provider (contoh https://api.openai.com/v1)' || return 0
+    done
+    while [ -z "$setup_api_key" ]; do
+      setup_ask setup_api_key 'API key provider' || return 0
+    done
+    while [ -z "$setup_model" ]; do
+      setup_ask setup_model 'Model' 'auto' || return 0
+    done
+    if [ -z "$setup_tg_token" ]; then
+      setup_ask setup_want_tg 'Pakai Telegram? (y/N)' 'N' || setup_want_tg=N
+      case "$setup_want_tg" in
+        y|Y|ya|Ya|YA)
+          setup_ask setup_tg_token 'Token bot Telegram' || setup_tg_token=''
+          if [ -n "$setup_tg_token" ]; then
+            setup_ask setup_tg_allowed 'ID Telegram yang diizinkan (kosongkan bila belum tahu)' || setup_tg_allowed=''
+          fi
+          ;;
+      esac
+    fi
+    if [ -z "$setup_persona" ]; then
+      setup_ask setup_want_persona 'Atur persona agent sekarang? (y/N)' 'N' || setup_want_persona=N
+      case "$setup_want_persona" in
+        y|Y|ya|Ya|YA)
+          setup_ask setup_persona 'Persona (sifat dan cara ngomong, satu kalimat)' || setup_persona=''
+          ;;
+      esac
+    fi
+  fi
+  mkdir -p "$setup_home"
+  hermes config set model.provider custom </dev/null
+  hermes config set model.default "$setup_model" </dev/null
+  hermes config set model.base_url "$setup_endpoint" </dev/null
+  hermes config set model.api_key_env HERMES_API_KEY </dev/null
+  setup_env_set "$setup_env" HERMES_API_KEY "$setup_api_key"
+  if [ -n "$setup_tg_token" ]; then
+    setup_env_set "$setup_env" TELEGRAM_BOT_TOKEN "$setup_tg_token"
+    [ -z "$setup_tg_allowed" ] ||
+      setup_env_set "$setup_env" TELEGRAM_ALLOWED_USERS "$setup_tg_allowed"
+  fi
+  if [ -n "$setup_persona" ]; then
+    if [ -f "$setup_home/SOUL.md" ]; then
+      cp -p "$setup_home/SOUL.md" "$setup_home/SOUL.md.bak-setup-$(date +%Y%m%d%H%M%S)"
+    fi
+    printf '%s\n' "$setup_persona" > "$setup_home/SOUL.md"
+  fi
+  printf 'Setup awal selesai: endpoint %s, model %s' "$setup_endpoint" "$setup_model"
+  [ -z "$setup_tg_token" ] || printf ', Telegram terkonfigurasi'
+  [ -z "$setup_persona" ] || printf ', persona tersimpan di SOUL.md'
+  printf '.\n'
+}
+
+
 # Jalur root/su (28 Des 2026): installer lewat su/root bisa gagal DNS total
 # karena resolver Android menolak konteks su, padahal Termux asli sehat.
 # Diuji di awal install; bila gagal, nameserver publik ditulis ke
@@ -365,6 +492,9 @@ hash -r
 step "Preserving configuration and applying the affordable OpenRouter output cap"
 hermes config migrate </dev/null >/dev/null 2>&1 || true
 hermes config set model.max_tokens "$RECOVERY_MAX_TOKENS" </dev/null
+
+step "Setup awal Hermes"
+first_run_setup
 
 step "Memastikan endpoint Hermes terjangkau dari Termux"
 configure_reachable_endpoint

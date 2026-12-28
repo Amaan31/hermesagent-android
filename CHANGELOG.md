@@ -2,6 +2,19 @@
 
 ## 2026-12-28
 
+- **Setup awal user baru di installer.** Config segar hasil install bersih
+  sebelumnya belum punya endpoint/model/API key, jadi user baru belum bisa
+  chat dan harus mencari sendiri cara konfigurasinya. Installer sekarang
+  menanyakan konfigurasi pertama sekalian di akhir install, sama seperti
+  Hermes asli: endpoint, API key, dan model wajib; Telegram (token + ID
+  yang diizinkan) dan persona `SOUL.md` opsional. API key dan token tampil
+  di layar pas diketik dan hanya disimpan di HP itu sendiri
+  (`~/.hermes/.env`, mode 600). Config yang sudah terkonfigurasi tidak
+  ditanya lagi; install non-interaktif bisa memakai
+  `HERMES_SETUP_ENDPOINT`/`HERMES_SETUP_API_KEY`/`HERMES_SETUP_MODEL` atau
+  `HERMES_SETUP_SKIP=1`. Bootstrap `curl | bash` sekarang membaca jawaban
+  dari terminal (`/dev/tty`).
+
 - **Urutan installer diperbaiki.** Konsolidasi sumber APT duplikat sekarang
   jalan di `install.sh` sebelum `apt-get` pertama, bukan hanya di
   `setup_apt_repo.sh` yang baru dipanggil belakangan — entri lama repo yang
