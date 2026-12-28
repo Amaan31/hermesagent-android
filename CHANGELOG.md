@@ -13,7 +13,8 @@
   ditanya lagi; install non-interaktif bisa memakai
   `HERMES_SETUP_ENDPOINT`/`HERMES_SETUP_API_KEY`/`HERMES_SETUP_MODEL` atau
   `HERMES_SETUP_SKIP=1`. Bootstrap `curl | bash` sekarang membaca jawaban
-  dari terminal (`/dev/tty`).
+  dari terminal (`/dev/tty`), dengan deteksi terminal yang benar-benar bisa
+  dibuka — tanpa terminal pengendali installer tetap jalan non-interaktif.
 
 - **Urutan installer diperbaiki.** Konsolidasi sumber APT duplikat sekarang
   jalan di `install.sh` sebelum `apt-get` pertama, bukan hanya di

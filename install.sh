@@ -26,7 +26,7 @@ if [ "${HERMES_RECOVERY_FILE_RUN:-0}" != 1 ] && [ -z "${BASH_SOURCE[0]:-}" ]; th
   bootstrap="$(mktemp "$bootstrap_dir/hermes-recovery.XXXXXX")"
   trap 'rm -f "$bootstrap"' EXIT
   curl -fsSL --retry 6 --retry-all-errors "$INSTALL_URL" -o "$bootstrap"
-  if [ -r /dev/tty ]; then bootstrap_input=/dev/tty; else bootstrap_input=/dev/null; fi
+  if (exec 3</dev/tty) 2>/dev/null; then bootstrap_input=/dev/tty; else bootstrap_input=/dev/null; fi
   if HERMES_RECOVERY_FILE_RUN=1 bash "$bootstrap" <"$bootstrap_input"; then
     bootstrap_status=0
   else
@@ -44,7 +44,7 @@ if [ "$(id -u 2>/dev/null || printf 1)" = 0 ] && [ "${HERMES_ROOT_REEXEC:-0}" !=
   termux_uid="$(stat -c %u "$PREFIX" 2>/dev/null || true)"
   if [ -n "$termux_uid" ] && [ "$termux_uid" != 0 ] && [ -n "${BASH_SOURCE[0]:-}" ]; then
     printf 'Installer jalan sebagai root; turun ke user Termux (uid %s)...\n' "$termux_uid"
-    if [ -r /dev/tty ]; then root_input=/dev/tty; else root_input=/dev/null; fi
+    if (exec 3</dev/tty) 2>/dev/null; then root_input=/dev/tty; else root_input=/dev/null; fi
     exec su -G 3003 -G 3004 "$termux_uid" -c "env HOME=/data/data/com.termux/files/home PREFIX=$PREFIX PATH=$PREFIX/bin:/system/bin TMPDIR=$PREFIX/tmp HERMES_RECOVERY_FILE_RUN=1 HERMES_ROOT_REEXEC=1 bash '${BASH_SOURCE[0]}' <$root_input"
   fi
 fi
@@ -256,7 +256,7 @@ setup_ask() {
     setup_ask_prompt="$setup_ask_prompt: "
   fi
   printf '%s' "$setup_ask_prompt"
-  if [ -r /dev/tty ]; then
+  if (exec 3</dev/tty) 2>/dev/null; then
     IFS= read -r setup_ask_value </dev/tty || return 1
   else
     IFS= read -r setup_ask_value || return 1
@@ -288,7 +288,7 @@ first_run_setup() {
   setup_tg_allowed="${HERMES_SETUP_TELEGRAM_ALLOWED:-}"
   setup_persona="${HERMES_SETUP_PERSONA:-}"
   if [ -z "$setup_endpoint" ] || [ -z "$setup_api_key" ] || [ -z "$setup_model" ]; then
-    if [ ! -r /dev/tty ] && [ ! -t 0 ]; then
+    if ! (exec 3</dev/tty) 2>/dev/null && [ ! -t 0 ]; then
       printf 'Hermes belum terkonfigurasi dan tidak ada terminal untuk bertanya.\n' >&2
       printf 'Jalankan hermes setup, atau ulangi installer dengan HERMES_SETUP_ENDPOINT, HERMES_SETUP_API_KEY, dan HERMES_SETUP_MODEL.\n' >&2
       return 0
