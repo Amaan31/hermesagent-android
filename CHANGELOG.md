@@ -2,6 +2,13 @@
 
 ## 2026-12-28
 
+- **Bug jalur root/su diperbaiki di installer.** Installer lewat su/root
+  bisa gagal DNS total karena resolver Android menolak konteks su, dan apt
+  Termux menolak jalan sebagai root. Installer sekarang memperbaiki
+  resolver di paling awal (nameserver publik ke `resolv.conf` Termux,
+  backup dulu, hanya bila DNS gagal) lalu turun sendiri ke user aplikasi
+  Termux sebelum menyentuh apt. Install normal tanpa root tidak berubah.
+
 - **Bug sumber APT duplikat diperbaiki.** `scripts/setup_apt_repo.sh`
   sebelumnya menulis `amaan31-hermes.list` tanpa membersihkan entri lama
   yang menunjuk repo yang sama (misalnya `hermes-agent.list` dari instalasi

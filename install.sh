@@ -3,6 +3,19 @@ set -Eeuo pipefail
 
 INSTALL_URL="${HERMES_RECOVERY_INSTALL_URL:-https://raw.githubusercontent.com/Amaan31/hermesagent-android/main/install.sh}"
 
+# Jalur root/su bisa gagal DNS sejak unduhan bootstrap, jadi resolver
+# diperbaiki paling awal, sebelum curl pertama. Lihat ensure_dns di bawah.
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+export PREFIX
+if ! curl -s -o /dev/null --connect-timeout 4 --max-time 8 \
+    https://packages.termux.dev/ 2>/dev/null; then
+  if [ -f "$PREFIX/etc/resolv.conf" ] && [ ! -f "$PREFIX/etc/resolv.conf.hermes-backup" ]; then
+    cp -p "$PREFIX/etc/resolv.conf" "$PREFIX/etc/resolv.conf.hermes-backup" 2>/dev/null || true
+  fi
+  mkdir -p "$PREFIX/etc" 2>/dev/null || true
+  printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$PREFIX/etc/resolv.conf" 2>/dev/null || true
+fi
+
 # A program launched by a streamed `curl | bash` installer shares the script's
 # input pipe and can accidentally consume commands that Bash has not read yet.
 # Materialize the installer first so pkg, apt, and Hermes always get /dev/null.
@@ -20,6 +33,17 @@ if [ "${HERMES_RECOVERY_FILE_RUN:-0}" != 1 ] && [ -z "${BASH_SOURCE[0]:-}" ]; th
   rm -f "$bootstrap"
   trap - EXIT
   exit "$bootstrap_status"
+fi
+
+
+# apt Termux menolak jalan sebagai root, jadi installer yang dimulai lewat
+# su/root turun sendiri ke user aplikasi Termux sebelum menyentuh apt.
+if [ "$(id -u 2>/dev/null || printf 1)" = 0 ] && [ "${HERMES_ROOT_REEXEC:-0}" != 1 ]; then
+  termux_uid="$(stat -c %u "$PREFIX" 2>/dev/null || true)"
+  if [ -n "$termux_uid" ] && [ "$termux_uid" != 0 ] && [ -n "${BASH_SOURCE[0]:-}" ]; then
+    printf 'Installer jalan sebagai root; turun ke user Termux (uid %s)...\n' "$termux_uid"
+    exec su "$termux_uid" -c "env HOME=/data/data/com.termux/files/home PREFIX=$PREFIX PATH=$PREFIX/bin:/system/bin TMPDIR=$PREFIX/tmp HERMES_RECOVERY_FILE_RUN=1 HERMES_ROOT_REEXEC=1 bash '${BASH_SOURCE[0]}' </dev/null"
+  fi
 fi
 
 EXPECTED_PREFIX=/data/data/com.termux/files/usr
@@ -196,6 +220,28 @@ configure_reachable_endpoint() {
   printf 'Backup config: %s\n' "$endpoint_backup"
 }
 
+
+# Jalur root/su (28 Des 2026): installer lewat su/root bisa gagal DNS total
+# karena resolver Android menolak konteks su, padahal Termux asli sehat.
+# Diuji di awal install; bila gagal, nameserver publik ditulis ke
+# resolv.conf Termux (backup dulu). Idempoten, DNS sehat tidak diubah.
+dns_resolves() {
+  curl -s -o /dev/null --connect-timeout 4 --max-time 8 \
+    https://packages.termux.dev/ 2>/dev/null
+}
+ensure_dns() {
+  dns_resolves && return 0
+  printf 'DNS tidak bisa me-resolve dari konteks ini (uid %s); memperbaiki resolver...\n' "$(id -u 2>/dev/null || printf '?')"
+  resolv_conf="$PREFIX/etc/resolv.conf"
+  mkdir -p "$PREFIX/etc"
+  if [ -f "$resolv_conf" ] && [ ! -f "$resolv_conf.hermes-backup" ]; then
+    cp -p "$resolv_conf" "$resolv_conf.hermes-backup" 2>/dev/null || true
+  fi
+  printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > "$resolv_conf" 2>/dev/null || true
+  if dns_resolves; then printf 'DNS sekarang bisa me-resolve.\n';
+  else printf 'DNS masih gagal; jalankan dari aplikasi Termux biasa bila berlanjut.\n' >&2; fi
+}
+
 [ "${PREFIX:-}" = "$EXPECTED_PREFIX" ] || fail "run this inside the official Termux app"
 [ "$(dpkg --print-architecture 2>/dev/null || true)" = aarch64 ] || \
   fail "only Termux aarch64 is currently supported"
@@ -206,6 +252,7 @@ esac
 
 mkdir -p "${TMPDIR:-$PREFIX/tmp}" "$HOME/.hermes/logs"
 export DEBIAN_FRONTEND=noninteractive TERMUX_PKG_NO_MIRROR_SELECT=1
+ensure_dns
 
 # Clear only interrupted package transactions before asking APT to simulate
 # repository consistency. Otherwise an unpacked +termux1 can make an unrelated
